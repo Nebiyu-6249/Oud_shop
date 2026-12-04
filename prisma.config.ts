@@ -12,7 +12,11 @@ export default defineConfig({
   },
   datasource: {
     // Migrations want a direct connection; Neon's pooled URL is for the app.
-    // DIRECT_URL is optional and falls back to DATABASE_URL.
-    url: process.env.DIRECT_URL ?? process.env.DATABASE_URL ?? "",
+    // DIRECT_URL is optional; Vercel's Neon integration sets DATABASE_URL_UNPOOLED.
+    url:
+      process.env.DIRECT_URL ??
+      process.env.DATABASE_URL_UNPOOLED ??
+      process.env.DATABASE_URL ??
+      "",
   },
 });

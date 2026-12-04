@@ -30,7 +30,7 @@ Environment variables:
 | Variable | Needed | Notes |
 | --- | --- | --- |
 | `DATABASE_URL` | yes | Neon pooled connection string (the `-pooler` host) |
-| `DIRECT_URL` | recommended | Neon direct connection string, used only for migrations; falls back to `DATABASE_URL` |
+| `DIRECT_URL` | recommended | Neon direct connection string, used only for migrations; falls back to `DATABASE_URL_UNPOOLED` (set by Vercel's Neon integration), then `DATABASE_URL` |
 | `NEXT_PUBLIC_SITE_URL` | optional | public origin for canonical links; on Vercel it falls back to the production domain |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | for payments | test mode only; without them the cart says payments are not set up |
 
