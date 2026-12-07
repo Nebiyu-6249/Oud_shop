@@ -129,11 +129,14 @@ export async function getGradeMap() {
   const realms = await getRealms();
   const palettes: Record<string, ReturnType<typeof parsePalette>> = {};
   const fragranceRealm: Record<string, string> = {};
+  /** In the realms' sort order, for the engraved bands. */
+  const realmNamesAr: string[] = [];
   for (const r of realms) {
     palettes[r.slug] = r.palette;
+    realmNamesAr.push(r.nameAr);
     for (const f of r.fragrances) fragranceRealm[f.slug] = r.slug;
   }
-  return { palettes, fragranceRealm };
+  return { palettes, fragranceRealm, realmNamesAr };
 }
 
 /** Every variant with what the cart needs to display it. Prices are display only. */

@@ -4,18 +4,40 @@
 
 import * as THREE from "three";
 import type { Stroke } from "@/components/flacon/kit";
+import type { EngravedText } from "@/components/astrolabe/geometry";
+import type { Measure } from "@/components/astrolabe/inscription";
 
-export type EngraveText = { text: string; x: number; y: number; rotate: number; size: number; font: "display" | "body" };
+export type EngraveText = EngravedText;
 
-export type Fonts = { display: string; body: string; dir: CanvasDirection };
+export type Fonts = { display: string; body: string; kufi: string; dir: CanvasDirection };
 
 export function readFonts(): Fonts {
   const cs = getComputedStyle(document.documentElement);
   return {
     display: cs.getPropertyValue("--font-display-face").trim() || "serif",
     body: cs.getPropertyValue("--font-body-face").trim() || "serif",
+    // set on <html> in every locale, so the bands get Reem Kufi on English pages too
+    kufi: cs.getPropertyValue("--font-reem-kufi").trim() || "serif",
     dir: document.documentElement.dir === "rtl" ? "rtl" : "ltr",
   };
+}
+
+export const fontFor = (t: EngravedText, f: Fonts) => (t.font === "kufi" ? f.kufi : t.font === "display" ? f.display : f.body);
+
+/**
+ * Loads Reem Kufi for the Arabic bands before anything is painted with it.
+ * English pages never use the face in CSS, so nothing else would fetch it.
+ */
+export async function loadKufi(fonts: Fonts, sample: string) {
+  await document.fonts.load(`48px ${fonts.kufi}`, sample).catch(() => undefined);
+}
+
+/** Canvas text widths in drawing units, for laying out the bands. */
+export function canvasMeasure(family: string): Measure {
+  const ctx = document.createElement("canvas").getContext("2d")!;
+  ctx.font = `100px ${family}`;
+  ctx.direction = "rtl";
+  return (text, size) => (ctx.measureText(text).width / 100) * size;
 }
 
 /** Deterministic pseudo-random, so the wear is identical on every load. */
@@ -94,12 +116,12 @@ export function paintEngraving(opts: {
       ctx.fillStyle = ink2;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.direction = fonts.dir;
       for (const t of texts) {
         ctx.save();
+        ctx.direction = t.dir ?? fonts.dir;
         ctx.translate(size / 2 + t.x * k, size / 2 + t.y * k);
         ctx.rotate((t.rotate * Math.PI) / 180);
-        ctx.font = `${Math.round(t.size * k)}px ${t.font === "display" ? fonts.display : fonts.body}`;
+        ctx.font = `${Math.round(t.size * k)}px ${fontFor(t, fonts)}`;
         ctx.fillText(t.text, 0, 0);
         ctx.restore();
       }

@@ -15,6 +15,7 @@ import {
   poly,
   smooth,
 } from "@/components/flacon/kit";
+import { estimateEm, layoutBand, type Slot, splitRuns, STAR } from "./inscription";
 
 export const R = {
   limbOuter: 0.86,
@@ -54,8 +55,17 @@ export type EngravedText = {
   /** Degrees, applied about (x, y). */
   rotate: number;
   size: number;
-  font: "display" | "body";
+  /** kufi: Reem Kufi on every page, for the Arabic bands. */
+  font: "display" | "body" | "kufi";
+  /** Overrides the page's direction (the Arabic bands are always rtl). */
+  dir?: "ltr" | "rtl";
 };
+
+/**
+ * Arabic engraved along a ring at radius r: whole phrases, each centred in its
+ * slot (degrees), set in Reem Kufi at `size`, right to left.
+ */
+export type Band = { r: number; size: number; slots: Slot[] };
 
 export type Layer = {
   /** Closed outline of the part (for fill and for the 3D extrusion). */
@@ -66,6 +76,7 @@ export type Layer = {
   round?: { outer: number; inner?: number };
   strokes: Stroke[];
   texts: EngravedText[];
+  bands?: Band[];
 };
 
 const circlePts = (r: number, n = 128, c: P = [0, 0]): P[] =>
@@ -81,29 +92,6 @@ function ringText(text: string, r: number, angle: number, size: number, font: En
 function detentNotch(r: number, angle: number, depth = 0.018): Stroke {
   const tip = polar([0, 0], r - depth, angle);
   return { d: poly([polar([0, 0], r, angle - 2.2), tip, polar([0, 0], r, angle + 2.2)]) };
-}
-
-/**
- * A circular band in the manner of Kufic inscription: radial ascenders with
- * split tips and low square bodies on a baseline. Abstract, not legible.
- */
-export function kuficBand(rIn: number, rOut: number, from: number, to: number, unit: number): Stroke[] {
-  const out: Stroke[] = [{ d: arc([0, 0], rIn, from, to) }];
-  const h = rOut - rIn;
-  for (let a = from + unit * 0.3, i = 0; a < to - unit * 0.3; a += unit, i++) {
-    const kind = (i * 5 + 2) % 4;
-    const at = (r: number, da = 0) => polar([0, 0], r, a + da);
-    if (kind === 0 || kind === 2) {
-      out.push({ d: line(at(rIn), at(rOut - h * 0.15)) });
-      out.push({ d: `M${at(rOut - h * 0.15).join(" ")}Q${at(rOut, -unit * 0.18).join(" ")} ${at(rOut - h * 0.25, -unit * 0.22).join(" ")}` });
-      out.push({ d: `M${at(rOut - h * 0.15).join(" ")}Q${at(rOut, unit * 0.18).join(" ")} ${at(rOut - h * 0.25, unit * 0.22).join(" ")}` });
-    } else if (kind === 1) {
-      out.push({ d: poly([at(rIn, unit * 0.15), at(rIn + h * 0.45, unit * 0.15), at(rIn + h * 0.45, unit * 0.5), at(rIn, unit * 0.5)]) });
-    } else {
-      out.push({ d: poly([at(rIn, -unit * 0.1), at(rIn + h * 0.3, -unit * 0.1), at(rIn + h * 0.3, unit * 0.3), at(rIn + h * 0.7, unit * 0.3)]) });
-    }
-  }
-  return out;
 }
 
 export const star8 = (c: P, r: number) => {
@@ -218,14 +206,28 @@ function wearSymbol(kind: WearSymbol, c: P, r: number): Stroke[] {
   return out;
 }
 
-export function wearRing(labels: string[], symbols: WearSymbol[]): Layer {
+/**
+ * The wear ring. Between its detents runs an inscription band, the phrases
+ * shared out between the segments in reading order.
+ */
+export function wearRing(labels: string[], symbols: WearSymbol[], inscription: string[]): Layer {
   const n = labels.length;
   const strokes: Stroke[] = [
     { d: circle([0, 0], R.wearOuter - 0.012), fine: true },
     { d: circle([0, 0], R.wearInner + 0.012), fine: true },
   ];
   const texts: EngravedText[] = [];
+  const bands: Band[] = [];
   const step = 360 / n;
+  // the band: between the labels' radius and the symbols', 32 degrees clear of each detent
+  const rIn = R.wearInner + 0.03;
+  const rBand = (rIn + R.wearOuter - 0.035) / 2;
+  const span = step - 64;
+  const degPerUnit = 180 / (Math.PI * rBand);
+  const runs = splitRuns(inscription, n, estimateEm, STAR.width);
+  const runEm = (run: string[]) => run.reduce((w, p) => w + estimateEm(p), 0) + Math.max(0, run.length - 1) * STAR.width;
+  // the size at which the longest run fills its segment, by the estimate (which errs wide)
+  const size = Math.min(0.05, span / degPerUnit / Math.max(...runs.map(runEm)));
   for (let i = 0; i < n; i++) {
     const a = detentAngle(i, n);
     strokes.push(detentNotch(R.wearOuter, a));
@@ -233,9 +235,23 @@ export function wearRing(labels: string[], symbols: WearSymbol[]): Layer {
     const c = polar([0, 0], 0.49, a);
     strokes.push(...wearSymbol(symbols[i], c, 0.022));
     texts.push(ringText(labels[i], 0.415, a, 0.05, "body"));
-    strokes.push(...kuficBand(R.wearInner + 0.03, R.wearOuter - 0.035, a + 32, a + step - 32, 6));
+    const from = a + 32;
+    const to = a + step - 32;
+    strokes.push({ d: arc([0, 0], rIn, from, to) });
+    const run = runs[i];
+    if (!run?.length) continue;
+    const band = layoutBand(run, (p) => estimateEm(p) * size * degPerUnit, from, to, STAR.width * size * degPerUnit);
+    bands.push({ r: rBand, size, slots: band.slots });
+    for (const s of band.stars) strokes.push({ d: star8(polar([0, 0], rBand, s), STAR.radius * size), fine: true });
   }
-  return { outline: circlePts(R.wearOuter), hole: circlePts(R.wearInner), round: { outer: R.wearOuter, inner: R.wearInner }, strokes, texts };
+  return {
+    outline: circlePts(R.wearOuter),
+    hole: circlePts(R.wearInner),
+    round: { outer: R.wearOuter, inner: R.wearInner },
+    strokes,
+    texts,
+    bands,
+  };
 }
 
 // ---------------------------------------------------------------- plate

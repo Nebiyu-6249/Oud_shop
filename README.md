@@ -78,4 +78,4 @@ Only test-mode keys are accepted.
 
 ## Arabic copy
 
-Every Arabic string is a draft awaiting native-speaker review. See the `_review` note in `messages/ar.json`; the same applies to `nameAr` and `storyAr` in `prisma/seed-data.ts`.
+Every Arabic string is a draft awaiting native-speaker review. See the `_review` note in `messages/ar.json`; the same applies to `nameAr` and `storyAr` in `prisma/seed-data.ts`, and to the engraved band text (`src/components/astrolabe/inscription.ts`): أسطرلاب and the four realms' `nameAr`, set in Reem Kufi on the SVG and 3D astrolabes, the stage plate and the rim.

@@ -5,10 +5,15 @@
 // measures SVG text inside a scaled viewBox against the whole drawing, which
 // made a tiny numeral the page's "largest contentful paint"; HTML text is
 // measured at its real size, so the hero heading stays the LCP element.
+//
+// The Arabic bands are the exception: they must follow their arcs, which only
+// SVG text on a path can do. They are decorative and hidden from assistive
+// technology.
 
-import type { CSSProperties, Ref } from "react";
-import { circle } from "@/components/flacon/kit";
-import { toPath, type Layer } from "./geometry";
+import { type CSSProperties, type Ref, useId } from "react";
+import { arc, circle } from "@/components/flacon/kit";
+import { toPath, type Band, type Layer } from "./geometry";
+import { KUFI_RAISE } from "./inscription";
 import { STROKE } from "./model";
 
 const svgProps = {
@@ -31,8 +36,32 @@ export function LayerSvg({ layer }: { layer: Layer }) {
       {layer.strokes.map((s, i) => (
         <path key={i} d={s.d} fill="none" strokeWidth={s.fine ? STROKE.fine : STROKE.main} />
       ))}
+      {layer.bands?.map((b, i) => <BandSvg key={i} band={b} />)}
     </>
   );
+}
+
+/** Each phrase on its own arc, centred in its slot, joined and right to left. */
+function BandSvg({ band }: { band: Band }) {
+  const id = useId();
+  return band.slots.map((s, i) => (
+    <g key={i} aria-hidden>
+      <path id={`${id}-${i}`} d={arc([0, 0], band.r - KUFI_RAISE * band.size, s.from, s.to)} fill="none" stroke="none" />
+      <text
+        fontSize={band.size}
+        fill="currentColor"
+        stroke="none"
+        direction="rtl"
+        textAnchor="middle"
+        dominantBaseline="central"
+        style={{ fontFamily: "var(--font-reem-kufi), serif" }}
+      >
+        <textPath href={`#${id}-${i}`} startOffset="50%">
+          {s.text}
+        </textPath>
+      </text>
+    </g>
+  ));
 }
 
 /** The engraved labels, positioned in percent and sized in container units. */

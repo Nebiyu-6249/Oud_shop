@@ -1,10 +1,12 @@
 // The outer band's reliefs: the house's own story in five cartouches, the
-// four realms' botanicals and the founding still, between Kufic bands. One
-// strip covers a quarter of the band and repeats round it.
+// four realms' botanicals and the founding still, between two inscription
+// bands in Reem Kufi. One strip covers an eighth of the band and repeats
+// round it.
 
 import { type P, type Stroke, circle, line, poly, smooth, tear } from "@/components/flacon/kit";
 import { botanical } from "@/components/flacon/botanicals";
-import { star8 } from "@/components/astrolabe/geometry";
+import { type EngravedText, star8 } from "@/components/astrolabe/geometry";
+import { layoutBand, lineWords, type Measure, STAR } from "@/components/astrolabe/inscription";
 import { PLATE_R } from "@/lib/choreography";
 import type { PlacedStroke } from "./plate-design";
 
@@ -51,25 +53,6 @@ function cartouche(cx: number, cy: number, w: number, h: number): Stroke[] {
   return [{ d }];
 }
 
-/** Kufic-style ascenders along a straight band, abstract rather than legible. */
-function linearKufic(x0: number, x1: number, base: number, top: number, unit: number): Stroke[] {
-  const out: Stroke[] = [{ d: line([x0, base], [x1, base]) }];
-  const h = base - top;
-  for (let x = x0 + unit * 0.3, i = 0; x < x1 - unit * 0.3; x += unit, i++) {
-    const k = (i * 5 + 2) % 4;
-    if (k === 0 || k === 2) {
-      out.push({ d: line([x, base], [x, top + h * 0.15]) });
-      out.push({ d: `M${x} ${top + h * 0.15}Q${x - unit * 0.2} ${top} ${x - unit * 0.24} ${top + h * 0.25}` });
-      out.push({ d: `M${x} ${top + h * 0.15}Q${x + unit * 0.2} ${top} ${x + unit * 0.24} ${top + h * 0.25}` });
-    } else if (k === 1) {
-      out.push({ d: poly([[x + unit * 0.1, base], [x + unit * 0.1, base - h * 0.45], [x + unit * 0.5, base - h * 0.45], [x + unit * 0.5, base]]) });
-    } else {
-      out.push({ d: poly([[x, base], [x, base - h * 0.3], [x + unit * 0.4, base - h * 0.3], [x + unit * 0.4, base - h * 0.7]]) });
-    }
-  }
-  return out;
-}
-
 const STORY = ["boswellia", "rose", "founding", "saffron-crocus", "sandalwood"];
 
 /** The strip in band units: x along the band, y down from its top edge. */
@@ -77,8 +60,6 @@ export function rimStrip(): PlacedStroke[] {
   const W = STRIP_W;
   const s: PlacedStroke[] = [];
   for (const y of [0.06, 0.32, 1.12, 1.34]) s.push({ d: line([0, y], [W, y]) });
-  s.push(...linearKufic(0, W, 0.29, 0.1, 0.13));
-  s.push(...linearKufic(0, W, 1.31, 1.15, 0.13));
   const n = STORY.length;
   STORY.forEach((key, i) => {
     const cx = (W * (i + 0.5)) / n;
@@ -93,4 +74,24 @@ export function rimStrip(): PlacedStroke[] {
     s.push({ d: star8([rx, 0.72] as P, 0.09) }, { d: circle([rx, 0.72], 0.035), fine: true });
   });
   return s;
+}
+
+/** The inscription bands' centre lines, between the rules above, and their letter size. */
+export const RIM_BANDS = { lines: [0.19, 1.23], size: 0.14 };
+
+/**
+ * The inscription along both bands of the strip, right to left. The strip
+ * tiles round the drum, so the layout is closed: the seam's star is drawn
+ * half at each end and meets itself across the join.
+ */
+export function rimInscription(phrases: string[], measure: Measure): { texts: EngravedText[]; strokes: PlacedStroke[] } {
+  const { lines, size } = RIM_BANDS;
+  const band = layoutBand(phrases, (p) => measure(p, size), 0, STRIP_W, STAR.width * size, true);
+  return {
+    texts: lines.flatMap((y) => lineWords(band.slots, y, size, measure)),
+    // drawn small at the origin and placed by transform: the kit rounds coordinates past 4 units to 0.1
+    strokes: lines.flatMap((y) =>
+      band.stars.map((x) => ({ d: star8([0, 0], 1), tf: [x, y, STAR.radius * size] as [number, number, number] })),
+    ),
+  };
 }

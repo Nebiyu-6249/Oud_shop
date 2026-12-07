@@ -119,7 +119,15 @@ function Governor() {
   );
 }
 
-export function Scene({ familyLabels, palettes }: { familyLabels: string[]; palettes: Record<BeatLabel, Palette> }) {
+export function Scene({
+  familyLabels,
+  inscription,
+  palettes,
+}: {
+  familyLabels: string[];
+  inscription: string[];
+  palettes: Record<BeatLabel, Palette>;
+}) {
   const quality = useStage((s) => s.quality);
   const postOff = useStage((s) => s.postOff);
   return (
@@ -138,10 +146,10 @@ export function Scene({ familyLabels, palettes }: { familyLabels: string[]; pale
         <Lightformer form="rect" intensity={0.15} position={[5, 1, -4]} scale={[6, 3, 1]} />
       </Environment>
       <Lamp shadows={quality >= 1} />
-      <Plate textureSize={2048} />
+      <Plate textureSize={2048} inscription={inscription} />
       <Gearworks />
       <Rete labels={familyLabels} textureSize={2048} />
-      <Rim textureWidth={4096} />
+      <Rim textureWidth={4096} inscription={inscription} />
       <Resins />
       <Florals />
       <Ember />

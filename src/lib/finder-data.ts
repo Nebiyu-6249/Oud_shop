@@ -4,6 +4,7 @@ import type { AstrolabeLabels } from "@/components/astrolabe/model";
 import type { FinderFragrance } from "@/components/astrolabe/finder";
 import { getRealms } from "./catalog";
 import { WHEEL } from "./finder";
+import { inscription } from "@/components/astrolabe/inscription";
 
 const ROMAN = ["I", "II", "III", "IV", "V"];
 /** On Arabic instruments numbers were engraved as abjad letters. */
@@ -41,6 +42,7 @@ export async function getFinderData(locale: string) {
     wear: [tFinder("wearDay"), tFinder("wearAny"), tFinder("wearNight")],
     wearSymbols: ["day", "any", "night"],
     intensities: ar ? ABJAD : ROMAN,
+    inscription: inscription(realms.map((r) => r.nameAr)),
   };
   return { fragrances, labels };
 }

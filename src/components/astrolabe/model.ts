@@ -5,6 +5,8 @@ export type AstrolabeLabels = {
   wear: string[];
   wearSymbols: WearSymbol[];
   intensities: string[];
+  /** The engraved band's phrases, in reading order (see inscription.ts). */
+  inscription: string[];
 };
 
 export type AstrolabeModel = Record<"mater" | "plate" | "wear" | "rete" | "rule", Layer>;
@@ -13,7 +15,7 @@ export function buildModel(l: AstrolabeLabels): AstrolabeModel {
   return {
     mater: mater([]),
     plate: plate(l.intensities),
-    wear: wearRing(l.wear, l.wearSymbols),
+    wear: wearRing(l.wear, l.wearSymbols, l.inscription),
     rete: rete(l.families),
     rule: rule(),
   };
