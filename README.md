@@ -1,6 +1,6 @@
 # Asturlab
 
-Bilingual (English and Arabic) storefront for a fictional Dubai oud and perfume house. Next.js 16, Prisma on Neon, Stripe test mode, deployed on Netlify.
+Bilingual (English and Arabic) storefront for a fictional Dubai oud and perfume house. Next.js 16, Prisma on Neon, Stripe test mode, deployed on Vercel (Netlify also works).
 
 ## Local setup
 
@@ -17,13 +17,17 @@ npm run dev
 | Script | What it does |
 | --- | --- |
 | `npm run build` | content check, Prisma client, Next build |
-| `npm run build:netlify` | as above, plus `migrate deploy` and seed against the production database |
+| `npm run vercel-build` | what Vercel runs: as above, plus `migrate deploy` and the seed on production builds only (`scripts/vercel-build.mjs`) |
 | `npm test` | Vitest unit tests, plus order and webhook tests against the local database when `DATABASE_URL` is set |
 | `npm run check:content` | fails on emoji or blocklisted terms in `src/`, `prisma/` and `messages/` |
 
 ## Deploying
 
-Vercel and Netlify both run `npm run build:deploy` (Vercel through the `vercel-build` script, Netlify through `netlify.toml`): the content check, the Prisma client, `prisma migrate deploy`, the idempotent seed, then `next build`. The build prerenders the catalogue from the database, so `DATABASE_URL` must be set for the build as well as at runtime.
+Vercel runs `npm run vercel-build` (`scripts/vercel-build.mjs`). Every build runs the content check, the Prisma client and `next build`. Only production builds (`VERCEL_ENV=production`) also run `prisma migrate deploy` and the idempotent seed; preview and development builds skip both and log one line saying so, because they share the production connection string and must not change its schema or data.
+
+Netlify runs the same steps from `netlify.toml`, with the same guard on Netlify's `CONTEXT` variable: only the `production` context migrates and seeds.
+
+The build prerenders the catalogue from the database, so `DATABASE_URL` must be set for the build as well as at runtime, in every environment that builds. A preview therefore reads the production catalogue. A migration reaches the database only when it ships to production, so a preview of a schema change builds against the old schema.
 
 Environment variables:
 

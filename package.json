@@ -12,8 +12,7 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
     "postinstall": "prisma generate",
-    "build:deploy": "npm run check:content && prisma generate && prisma migrate deploy && prisma db seed && next build",
-    "vercel-build": "npm run build:deploy"
+    "vercel-build": "node scripts/vercel-build.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
