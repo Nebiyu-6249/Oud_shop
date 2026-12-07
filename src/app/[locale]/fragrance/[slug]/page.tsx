@@ -10,6 +10,15 @@ import { Flacon } from "@/components/flacon/flacon";
 import { NotesDisplay } from "@/components/fragrance/notes-display";
 import { IntensityMarks } from "@/components/fragrance/intensity-marks";
 import { VariantList, VariantStock } from "@/components/fragrance/variant-list";
+import { HowToUse } from "@/components/fragrance/how-to-use";
+import { ProductJsonLd } from "@/components/fragrance/product-jsonld";
+
+/**
+ * Every product page is prerendered from its slug, so the page waits for its
+ * params rather than streaming a shell without them. Only live stock (the
+ * picker and the JSON-LD) streams in behind Suspense.
+ */
+export const instant = false;
 
 export async function generateStaticParams() {
   const slugs = await getFragranceSlugs();
@@ -149,8 +158,13 @@ export default async function FragrancePage({
             </Suspense>
             <p className="mt-3 text-sm text-realm-ink/65">{t("vatIncluded")}</p>
           </section>
+
+          <HowToUse form={f.form} params={f.flaconParams} />
         </div>
       </article>
+      <Suspense fallback={null}>
+        <ProductJsonLd f={f} locale={locale} />
+      </Suspense>
     </main>
   );
 }

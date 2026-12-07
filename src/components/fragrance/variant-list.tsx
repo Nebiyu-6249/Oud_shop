@@ -4,9 +4,9 @@ import { getStock } from "@/lib/catalog";
 import { Price } from "@/components/price";
 import { formatVariantLabel } from "@/lib/units";
 import { VariantPicker } from "@/components/cart/variant-picker";
+import { LOW_STOCK } from "@/lib/product-jsonld";
 
 type Variants = FragranceDetail["variants"];
-const LOW_STOCK = 5;
 
 /** Live stock, read per request, feeding the add-to-cart picker. */
 export async function VariantStock(props: { fragranceId: string; variants: Variants; locale: string }) {

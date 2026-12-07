@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
+import { cache } from "react";
 import { db } from "./db";
 import { parseFlaconParams } from "./flacon";
 import { parsePalette } from "./palette";
@@ -44,15 +45,18 @@ export async function getFragrance(slug: string) {
 
 export type FragranceDetail = NonNullable<Awaited<ReturnType<typeof getFragrance>>>;
 
-/** Live stock per variant id. Runs at request time inside a serverless function. */
-export async function getStock(fragranceId: string): Promise<Record<string, number>> {
+/**
+ * Live stock per variant id. Runs at request time inside a serverless function,
+ * once per request however many parts of the page ask (the picker, the JSON-LD).
+ */
+export const getStock = cache(async (fragranceId: string): Promise<Record<string, number>> => {
   await connection();
   const rows = await db.variant.findMany({
     where: { fragranceId },
     select: { id: true, stock: true },
   });
   return Object.fromEntries(rows.map((r) => [r.id, r.stock]));
-}
+});
 
 const cardSelect = {
   id: true,
