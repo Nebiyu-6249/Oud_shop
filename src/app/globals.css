@@ -162,6 +162,68 @@ body {
   }
 }
 
+/*
+ * The hero's burner. A 3:5 box: the engraved mabkhara fills its lower half,
+ * the word عود is engraved in the air above, and the smoke canvas covers it
+ * all (src/components/hero). On phones and tablets it sits above the text;
+ * from 64rem it stands at the inline end, on a dark pool so the smoke reads
+ * whatever the stage draws behind it.
+ */
+.hero-mabkhara {
+  position: relative;
+  aspect-ratio: 3 / 5;
+  height: 22vh;
+  margin-inline-start: 0;
+  margin-bottom: 1.25rem;
+  color: var(--realm-accent);
+}
+.hero-mabkhara::before {
+  content: "";
+  position: absolute;
+  inset: -12% -40%;
+  z-index: -1;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--night) 82%, transparent), transparent);
+}
+.beat[data-active] .hero-mabkhara {
+  pointer-events: auto;
+}
+.hero-burner {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: 50%;
+  translate: -50% 0;
+}
+.hero-word,
+.hero-smoke {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hero-word {
+  font-family: var(--font-reem-kufi), serif;
+  font-weight: 700;
+  fill: color-mix(in srgb, currentColor 14%, transparent);
+  stroke: currentColor;
+  stroke-width: 1.1;
+  transition: opacity 0.8s;
+}
+/* once the live smoke is running, the word is the smoke's to make */
+.hero-mabkhara[data-smoke="on"] .hero-word {
+  opacity: 0;
+}
+@media (min-width: 64rem) {
+  .hero-mabkhara {
+    position: absolute;
+    inset-inline-end: 6%;
+    top: 50%;
+    translate: 0 -50%;
+    height: min(74vh, 46rem, (100vw - 48rem) * 1.6);
+    margin: 0;
+  }
+}
+
 /* The engraved poster fades once the 3D stage has drawn its first frame. */
 .stage-poster {
   transition: opacity 0.9s;

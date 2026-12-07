@@ -8,12 +8,10 @@ import { paletteStyle } from "@/lib/palette";
 import { BEAT_WINDOW as WINDOW, type BeatLabel, BEATS, REALM_LABEL, SCRIM_BEATS } from "@/lib/sequence";
 import { scrimCss } from "@/lib/contrast";
 import { FragranceCard } from "@/components/realm/fragrance-card";
-import { AstrolabeStatic } from "@/components/astrolabe/astrolabe-static";
-import { buildModel } from "@/components/astrolabe/model";
-import { getFinderData } from "@/lib/finder-data";
 import { alternates } from "@/i18n/alternates";
 import { HydratedMark } from "@/components/stage/hydrated-mark";
 import { Flacon } from "@/components/flacon/flacon";
+import { HeroMabkhara } from "@/components/hero/hero-mabkhara";
 import { Price } from "@/components/price";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -34,7 +32,7 @@ export default async function HomePage() {
   const t = await getTranslations("Home");
   const tFinder = await getTranslations("Finder");
   const tForm = await getTranslations("Form");
-  const [realms, { labels }] = await Promise.all([getRealms(), getFinderData(locale)]);
+  const realms = await getRealms();
   const realmFor = (label: string) => realms.find((r) => REALM_LABEL[r.slug] === label);
 
   const beatStyle = (label: BeatLabel) =>
@@ -51,20 +49,14 @@ export default async function HomePage() {
       <section id="sequence" aria-label={t("sequenceLabel")} className="relative" style={{ height: "700vh" }}>
         <HydratedMark />
         <div className="sticky top-0 h-dvh overflow-hidden">
-          {/* Until the stage loads: the engraved band, drawn as server-rendered line work. */}
-          <div aria-hidden className="stage-poster absolute inset-0 text-realm-accent">
-            <AstrolabeStatic
-              model={buildModel(labels)}
-              className="absolute top-[18%] start-[8%] aspect-square w-[220vmax] max-w-none opacity-60"
-            />
-          </div>
-
           {BEATS.map(({ label }) => {
             if (label === "rim") {
               return (
                 <div key={label} data-beat={label} data-active {...beatData(label)} className="beat absolute inset-0 flex items-center" style={beatStyle(label)}>
                   <div className="mx-auto w-full max-w-7xl px-5 sm:px-10">
                     <div className="max-w-2xl">
+                      {/* the engraved burner and its smoke: above the text on small screens, at the far side on large */}
+                      <HeroMabkhara />
                       <p className="font-display text-sm tracking-[0.25em] text-realm-accent uppercase">{t("eyebrow")}</p>
                       {/* the H1 is the page's largest element (its LCP): the line below is two short paragraphs, never one big one */}
                       <h1 className="font-display mt-4 text-5xl leading-[1.05] sm:text-7xl">{t("heroTitle")}</h1>

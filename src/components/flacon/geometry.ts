@@ -273,9 +273,9 @@ function cartouche(prof: Profile) {
 }
 
 /** Any product's drawing: a bottle, or the chip box or mabkhara. */
-export function buildFlacon(p: AnyParams): FlaconDrawing {
+export function buildFlacon(p: AnyParams, opts: { smoke?: boolean } = {}): FlaconDrawing {
   if (p.kind === "chest") return buildChest();
-  if (p.kind === "mabkhara") return buildMabkhara(p);
+  if (p.kind === "mabkhara") return buildMabkhara(p, opts);
   return buildBottle(p);
 }
 

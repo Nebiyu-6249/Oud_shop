@@ -18,20 +18,26 @@ export function Flacon({
   id,
   label,
   className,
+  smoke,
+  viewBox = `0 0 ${VIEW_W} ${VIEW_H}`,
 }: {
   params: FlaconParams;
   /** Unique per page, used for the clip path id. */
   id: string;
   label: string;
   className?: string;
+  /** A burner's engraved smoke; off where the page draws live smoke. */
+  smoke?: boolean;
+  /** Crop the drawing, e.g. to the burner without the space its smoke rises into. */
+  viewBox?: string;
 }) {
-  const f = buildFlacon(params);
+  const f = buildFlacon(params, { smoke });
   const clip = `flacon-clip-${id}`;
   const { cartouche: c } = f;
   const scale = c.size / 100;
   return (
     <svg
-      viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+      viewBox={viewBox}
       // with no label the drawing is decoration beside a name that says it all
       role={label ? "img" : undefined}
       aria-label={label || undefined}
