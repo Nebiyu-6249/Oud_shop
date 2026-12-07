@@ -23,6 +23,8 @@ const SAND = "#b8925f";
  * slope (its sides stay upright), and three.js's instancing normal transform
  * does not handle shear, so this material uses the inverse transpose of the
  * instance matrix instead: the bevelled tops then light as slopes, not flats.
+ * Packed edge to edge, the slats would read as one board, so each face is
+ * darkened toward its long edges: a joint line between neighbours, with no gap.
  */
 function slatMaterial() {
   const m = wood(SAND).clone();
@@ -37,7 +39,17 @@ function slatMaterial() {
   const naive = /transformedNormal \/= vec3\( dot\( im\[ 0 \][^;]*;\s*transformedNormal = im \* transformedNormal;/;
   const chunk = THREE.ShaderChunk.defaultnormal_vertex.replace(naive, "transformedNormal = transpose( inverse( im ) ) * transformedNormal;");
   m.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader.replace("#include <defaultnormal_vertex>", chunk);
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <defaultnormal_vertex>", chunk)
+      .replace("#include <common>", "#include <common>\nvarying float vAcross;")
+      .replace("#include <uv_vertex>", "#include <uv_vertex>\nvAcross = uv.x;");
+    // box faces run u across the slat's width on its front, back and top: darken toward u = 0 and 1
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying float vAcross;")
+      .replace(
+        "#include <map_fragment>",
+        "#include <map_fragment>\ndiffuseColor.rgb *= mix(0.5, 1.0, smoothstep(0.0, 0.12, min(vAcross, 1.0 - vAcross)));",
+      );
   };
   m.customProgramCacheKey = () => "slat-shear";
   return m;
@@ -115,7 +127,7 @@ export function Woods() {
     // packed edge to edge, each slat still reads as its own board: a slightly different cut of the wood
     const r = rand(71);
     const c = new THREE.Color();
-    for (let k = 0; k < total; k++) slats.current!.setColorAt(k, c.setScalar(0.82 + r() * 0.3));
+    for (let k = 0; k < total; k++) slats.current!.setColorAt(k, c.setScalar(0.74 + r() * 0.4));
     slats.current!.instanceColor!.needsUpdate = true;
     // a cam under every slat, on its row's shaft
     const turn = new THREE.Matrix4().makeRotationZ(Math.PI / 2);
