@@ -7,6 +7,7 @@ import * as rootParams from "next/root-params";
 import { directionOf, routing } from "@/i18n/routing";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { DirhamSymbolDef } from "@/components/price";
 import { siteUrl } from "@/lib/site-url";
 import { Grade } from "@/components/realm/grade";
 import { getGradeMap } from "@/lib/catalog";
@@ -59,6 +60,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
       className={`${cinzel.variable} ${garamond.variable} ${reemKufi.variable} ${amiri.variable} antialiased`}
     >
       <body>
+        <DirhamSymbolDef />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:bg-night focus:px-3 focus:py-2"

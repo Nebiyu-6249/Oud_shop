@@ -20,6 +20,7 @@ export function Flacon({
   className,
   smoke,
   viewBox = `0 0 ${VIEW_W} ${VIEW_H}`,
+  detail = "full",
 }: {
   params: FlaconParams;
   /** Unique per page, used for the clip path id. */
@@ -30,8 +31,16 @@ export function Flacon({
   smoke?: boolean;
   /** Crop the drawing, e.g. to the burner without the space its smoke rises into. */
   viewBox?: string;
+  /**
+   * "low" for thumbnails: the main strokes and an empty cartouche, without the
+   * hairline hatching and the botanical, which are below a pixel at that size
+   * and would only add a few hundred paths to the page.
+   */
+  detail?: "full" | "low";
 }) {
-  const f = buildFlacon(params, { smoke });
+  const built = buildFlacon(params, { smoke });
+  const low = detail === "low";
+  const f = low ? { ...built, inside: built.inside.filter((s) => !s.fine), outside: built.outside.filter((s) => !s.fine) } : built;
   const clip = `flacon-clip-${id}`;
   const { cartouche: c } = f;
   const scale = c.size / 100;
@@ -60,9 +69,11 @@ export function Flacon({
       <path d={f.body} pathLength={1} strokeWidth={1.6} />
       <Strokes strokes={f.outside} weight={1.2} />
       <path d={c.d} pathLength={1} strokeWidth={1.1} fill="var(--realm-base)" />
-      <g transform={`translate(${c.x - c.size / 2} ${c.y - c.size / 2}) scale(${scale})`}>
-        <Strokes strokes={botanical(params.ornament)} weight={1.1 / scale / 1.6} />
-      </g>
+      {!low && (
+        <g transform={`translate(${c.x - c.size / 2} ${c.y - c.size / 2}) scale(${scale})`}>
+          <Strokes strokes={botanical(params.ornament)} weight={1.1 / scale / 1.6} />
+        </g>
+      )}
     </svg>
   );
 }

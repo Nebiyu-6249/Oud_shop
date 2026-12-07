@@ -91,7 +91,7 @@ export function CartView({ catalog, locale }: { catalog: CartCatalogEntry[]; loc
       <li key={line.variantId} className="rule border-t py-5 last:border-b">
         <div className="grid grid-cols-[4rem_1fr_auto] items-start gap-4">
           {item ? (
-            <Flacon params={item.flaconParams} id={`cart-${line.variantId}`} label="" className="h-20 w-auto text-realm-accent" />
+            <Flacon params={item.flaconParams} id={`cart-${line.variantId}`} label="" detail="low" className="h-20 w-auto text-realm-accent" />
           ) : (
             <span />
           )}

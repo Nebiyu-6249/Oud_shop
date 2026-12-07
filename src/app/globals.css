@@ -302,9 +302,9 @@ html[data-navigated] main {
 }
 .price-sign {
   /* the glyph's box is 1000 by 870: this height matches lining figures in the house faces */
-  width: 0.78em !important;
-  height: 0.68em !important;
-  vertical-align: baseline !important;
+  width: 0.78em;
+  height: 0.68em;
+  vertical-align: baseline;
   align-self: baseline;
   flex: none;
 }

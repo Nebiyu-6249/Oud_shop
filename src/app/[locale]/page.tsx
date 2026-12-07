@@ -131,7 +131,7 @@ export default async function HomePage() {
                           {realm.fragrances.slice(0, 3).map((f) => (
                             <li key={f.slug}>
                               <Link href={`/fragrance/${f.slug}`} className="beat-link group flex h-full flex-col items-start">
-                                <Flacon params={f.flaconParams} id={`rail-${f.slug}`} label="" className="h-16 w-auto text-realm-accent sm:h-20" />
+                                <Flacon params={f.flaconParams} id={`rail-${f.slug}`} label="" detail="low" className="h-16 w-auto text-realm-accent sm:h-20" />
                                 <span className="mt-2 text-sm leading-snug group-hover:text-realm-accent group-hover:underline sm:text-base">
                                   {ar ? f.nameAr : f.nameEn}
                                 </span>

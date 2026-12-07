@@ -177,6 +177,7 @@ export function Finder({
                       params={f.flaconParams}
                       id={`pick-${f.slug}`}
                       label=""
+                      detail="low"
                       className="h-24 w-auto text-realm-accent"
                     />
                     <span>
