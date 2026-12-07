@@ -10,6 +10,15 @@ import { emberGlow } from "./stations/ember";
 
 const UP = new THREE.Vector3(0, 1, 0);
 
+/**
+ * The bounce fill: the lamp's light thrown back up off the brass plate, so
+ * faces turned from the lamp fall to a warm dark rather than pure black. A
+ * hemisphere light whose ground is the brass; its sky is a dim warm, the same
+ * light again off the rim. Not a new source: it follows the lamp (and the
+ * brazier, in the Ember beat).
+ */
+export const BOUNCE = { sky: "#3a2a1a", ground: "#b08d57", intensity: 0.9 } as const;
+
 /** The lamp's height above its subject: about 2 units at the stations, rising with the camera for wide shots. */
 export const lampHeight = (pos: THREE.Vector3, look: THREE.Vector3) => Math.max(2.1, 0.45 * pos.distanceTo(look));
 
@@ -37,6 +46,7 @@ export function lampPosition(pos: THREE.Vector3, look: THREE.Vector3, out: THREE
 export function Lamp({ shadows }: { shadows: boolean }) {
   const group = useRef<THREE.Group>(null);
   const light = useRef<THREE.SpotLight>(null);
+  const bounce = useRef<THREE.HemisphereLight>(null);
   const core = useRef<THREE.MeshStandardMaterial>(null);
   const pose = useMemo(() => cameraAt(0), []);
   const at = useMemo(() => new THREE.Vector3(), []);
@@ -60,6 +70,8 @@ export function Lamp({ shadows }: { shadows: boolean }) {
       const h = lampHeight(pose.pos, pose.look);
       light.current.intensity = 160 * strength * (h / 2.1) ** 2 * (h > 3 ? 0.6 : 1);
     }
+    // the bounce is the lamp's light (or the brazier's) off the plate, so it rises and falls with them
+    if (bounce.current) bounce.current.intensity = BOUNCE.intensity * (strength + 0.55 * emberGlow.value);
     if (core.current) {
       core.current.emissive.copy(color);
       core.current.emissiveIntensity = 2.2 * strength + 0.2;
@@ -69,6 +81,7 @@ export function Lamp({ shadows }: { shadows: boolean }) {
   return (
     <>
       <primitive object={target} />
+      <hemisphereLight ref={bounce} args={[BOUNCE.sky, BOUNCE.ground, BOUNCE.intensity]} />
       <group ref={group}>
         {/* the lantern: a cap, a base and four posts round a glowing glass core */}
         <mesh position={[0, 0.16, 0]}>

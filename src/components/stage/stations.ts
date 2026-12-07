@@ -38,13 +38,47 @@ export const FLORALS = { size: 2.4, n: 6, basin: 2 } as const;
 export const EMBER = { rings: [0.22, 0.34, 0.46, 0.58, 0.7], legR: 0.8, legs: [90, 210, 330] } as const;
 export const WOODS = {
   rows: [
-    { z: -0.38, n: 17, depth: 0.3 },
-    { z: 0.22, n: 17, depth: 0.3 },
+    { z: -0.38, n: 48, depth: 0.3 },
+    { z: 0.22, n: 48, depth: 0.3 },
   ],
   centreX: -0.4,
   span: 1.9,
   lift: { x: 1.1, z: 0.05, size: 0.46 },
 } as const;
+
+/** Slats per row, packed edge to edge across the span: their width is exactly their spacing. */
+export const SLAT_W = WOODS.span / WOODS.rows[0].n;
+/** Centre of slat i, relative to the rows' centre line. */
+export const slatX = (i: number) => -WOODS.span / 2 + SLAT_W * (i + 0.5);
+
+/**
+ * A row's dune: two summed sine waves (a long swell and a shorter ripple)
+ * and one crest. x is relative to the rows' centre line; returns the height
+ * above the plate and its slope. The back row stands taller than the front.
+ */
+const DUNES = [
+  { base: 0.4, swell: [0.09, 1.7, 0.6], ripple: [0.04, 0.75, 1.9], crest: [0.36, 0.2, 0.5] },
+  { base: 0.2, swell: [0.06, 1.5, 2.2], ripple: [0.03, 0.8, 0.4], crest: [0.22, -0.5, 0.42] },
+] as const;
+
+export function dune(row: number, x: number) {
+  const d = DUNES[row];
+  const [sa, sl, sp] = d.swell;
+  const [ra, rl, rp] = d.ripple;
+  const [ca, cx, cw] = d.crest;
+  const k1 = (2 * Math.PI) / sl;
+  const k2 = (2 * Math.PI) / rl;
+  const g = Math.exp(-(((x - cx) / cw) ** 2));
+  return {
+    h: d.base + sa * Math.sin(k1 * x + sp) + ra * Math.sin(k2 * x + rp) + ca * g,
+    slope: sa * k1 * Math.cos(k1 * x + sp) + ra * k2 * Math.cos(k2 * x + rp) - ((2 * ca * (x - cx)) / cw ** 2) * g,
+  };
+}
+
+/** Each slat's height and top slope in a row: the dune at the slat's centre. */
+export function duneHeights(row: number) {
+  return Array.from({ length: WOODS.rows[row].n }, (_, i) => dune(row, slatX(i)));
+}
 
 /** Openings in station coordinates. */
 function holesLocal(id: StationId): P[][] {

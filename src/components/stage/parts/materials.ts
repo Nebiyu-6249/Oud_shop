@@ -30,9 +30,32 @@ const once = <T extends THREE.Material>(key: string, make: () => T): T => {
   return cache.get(key) as T;
 };
 
-/** Dressed stone: mottled, with chisel marks. */
-export function stone(tint = "#8a8478") {
-  return once(`stone${tint}`, () => {
+/** Roughness for stone: weathered patches, from honed (darker) to raw (lighter), so the sheen varies. */
+function stoneRoughness() {
+  const r = rand(57);
+  return canvasTexture(
+    canvas(256, (ctx, s) => {
+      ctx.fillStyle = "rgb(222,222,222)";
+      ctx.fillRect(0, 0, s, s);
+      for (let i = 0; i < 260; i++) {
+        const v = Math.round(160 + r() * 95);
+        ctx.fillStyle = `rgba(${v},${v},${v},0.22)`;
+        ctx.beginPath();
+        ctx.arc(r() * s, r() * s, 6 + r() * 30, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }),
+    { repeat: 2 },
+  );
+}
+
+/**
+ * Dressed stone: mottled, with chisel marks cut deep enough to catch the
+ * lamp, and roughness that varies across the face. With vertexColors the
+ * geometry's per-vertex tint colours it (the map's tint is then a light grey).
+ */
+export function stone(tint = "#8a8478", opts: { vertexColors?: boolean } = {}) {
+  return once(`stone${tint}${opts.vertexColors ? ":vc" : ""}`, () => {
     const r = rand(21);
     const tex = canvasTexture(
       canvas(256, (ctx, s) => {
@@ -43,8 +66,8 @@ export function stone(tint = "#8a8478") {
           ctx.fillStyle = `rgba(${v},${v - 4},${v - 10},${0.05 + r() * 0.08})`;
           ctx.fillRect(r() * s, r() * s, 1 + r() * 6, 1 + r() * 3);
         }
-        ctx.strokeStyle = "rgba(40,36,30,0.18)";
-        for (let i = 0; i < 60; i++) {
+        ctx.strokeStyle = "rgba(40,36,30,0.26)";
+        for (let i = 0; i < 90; i++) {
           const x = r() * s;
           const y = r() * s;
           ctx.beginPath();
@@ -55,7 +78,15 @@ export function stone(tint = "#8a8478") {
       }),
       { srgb: true, repeat: 2 },
     );
-    return new THREE.MeshStandardMaterial({ map: tex, bumpMap: tex, bumpScale: 1.2, roughness: 0.93, metalness: 0 });
+    return new THREE.MeshStandardMaterial({
+      map: tex,
+      bumpMap: tex,
+      bumpScale: 3,
+      roughness: 1,
+      roughnessMap: stoneRoughness(),
+      metalness: 0,
+      vertexColors: opts.vertexColors ?? false,
+    });
   });
 }
 
