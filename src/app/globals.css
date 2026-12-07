@@ -132,6 +132,36 @@ body {
   visibility: hidden;
 }
 
+/*
+ * Scrim behind a beat's text: night at 85% (--scrim, from src/lib/contrast.ts)
+ * under the whole text block, fading out over --tail past its far edge. It
+ * hangs off the text block rather than the viewport, so long titles and
+ * mid-width screens never run their last words onto a thin scrim. The sticky
+ * frame clips it to the screen. On phones the text spans the width, so the
+ * scrim rises from the bottom instead and fades out above the title.
+ */
+.beat-scrim {
+  --tail: 7rem;
+  position: absolute;
+  z-index: -1;
+  inset-inline: -100vw;
+  top: calc(-1rem - var(--tail));
+  bottom: -100vh;
+  background: linear-gradient(to top, var(--scrim) calc(100% - var(--tail)), transparent);
+  pointer-events: none;
+}
+@media (min-width: 40rem) {
+  .beat-scrim {
+    --tail: min(14rem, 18vw);
+    top: -100vh;
+    inset-inline-end: calc(-1 * var(--tail));
+    background: linear-gradient(to left, transparent, var(--scrim) var(--tail));
+  }
+  [dir="rtl"] .beat-scrim {
+    background: linear-gradient(to right, transparent, var(--scrim) var(--tail));
+  }
+}
+
 /* The engraved poster fades once the 3D stage has drawn its first frame. */
 .stage-poster {
   transition: opacity 0.9s;

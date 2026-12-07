@@ -17,6 +17,20 @@ export type BeatLabel = (typeof BEATS)[number]["label"];
 export const LABELS = BEATS.map((b) => b.label) as BeatLabel[];
 export const labelAt = (label: BeatLabel) => BEATS.find((b) => b.label === label)!.at;
 
+/** Progress window in which a beat's home-page overlay is shown, around its label. */
+export const BEAT_WINDOW: Record<BeatLabel, [number, number]> = {
+  rim: [-1, 0.07],
+  descent: [0.15, 0.25],
+  resins: [0.28, 0.4],
+  florals: [0.43, 0.53],
+  ember: [0.6, 0.72],
+  woods: [0.76, 0.86],
+  ascent: [0.95, 2],
+};
+
+/** Beats whose overlay sits on a scrim; the ascent has its own panel and the rim hero needs none. */
+export const SCRIM_BEATS: BeatLabel[] = ["descent", "resins", "florals", "ember", "woods"];
+
 /** The realm each station belongs to, by realm slug. */
 export const REALM_LABEL: Record<string, BeatLabel> = {
   "frost-cloister": "resins",

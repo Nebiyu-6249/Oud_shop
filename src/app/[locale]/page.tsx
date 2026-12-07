@@ -5,7 +5,8 @@ import * as rootParams from "next/root-params";
 import { Link } from "@/i18n/navigation";
 import { getRealms } from "@/lib/catalog";
 import { paletteStyle } from "@/lib/palette";
-import { BEATS, REALM_LABEL } from "@/lib/sequence";
+import { BEAT_WINDOW as WINDOW, type BeatLabel, BEATS, REALM_LABEL, SCRIM_BEATS } from "@/lib/sequence";
+import { scrimCss } from "@/lib/contrast";
 import { FragranceCard } from "@/components/realm/fragrance-card";
 import { AstrolabeStatic } from "@/components/astrolabe/astrolabe-static";
 import { buildModel } from "@/components/astrolabe/model";
@@ -15,17 +16,6 @@ import { alternates } from "@/i18n/alternates";
 export async function generateMetadata(): Promise<Metadata> {
   return { alternates: alternates(await rootParams.locale()) };
 }
-
-/** Progress window in which a beat's overlay is shown, around its label. */
-const WINDOW: Record<string, [number, number]> = {
-  rim: [-1, 0.07],
-  descent: [0.15, 0.25],
-  resins: [0.28, 0.4],
-  florals: [0.43, 0.53],
-  ember: [0.6, 0.72],
-  woods: [0.76, 0.86],
-  ascent: [0.95, 2],
-};
 
 const firstSentence = (s: string) => s.split(/(?<=[.!?۔])\s/)[0];
 
@@ -37,9 +27,9 @@ export default async function HomePage() {
   const [realms, { labels }] = await Promise.all([getRealms(), getFinderData(locale)]);
   const realmFor = (label: string) => realms.find((r) => REALM_LABEL[r.slug] === label);
 
-  const beatStyle = (label: string) =>
+  const beatStyle = (label: BeatLabel) =>
     ({ "--a": WINDOW[label][0], "--b": WINDOW[label][1] }) as CSSProperties;
-  const beatData = (label: string) => ({ "data-a": WINDOW[label][0], "data-b": WINDOW[label][1] });
+  const beatData = (label: BeatLabel) => ({ "data-a": WINDOW[label][0], "data-b": WINDOW[label][1] });
 
   return (
     <main id="main" data-stage-window>
@@ -81,6 +71,7 @@ export default async function HomePage() {
                 : label === "ascent"
                   ? null
                   : firstSentence(ar ? realm!.storyAr : realm!.storyEn);
+            const scrim = SCRIM_BEATS.includes(label);
             return (
               <div
                 key={label}
@@ -92,30 +83,36 @@ export default async function HomePage() {
                 <div
                   className={`mx-auto w-full px-5 sm:px-10 ${label === "ascent" ? "max-w-xl border border-realm-accent/40 bg-night/85 py-8 text-center" : "max-w-7xl"}`}
                 >
-                  <h2 data-engrave className="font-display text-4xl text-realm-accent sm:text-6xl">
-                    {title}
-                  </h2>
-                  {line && (
-                    <p data-engrave-line className="mt-4 max-w-xl text-lg leading-relaxed text-realm-ink/90 sm:text-xl">
-                      {line}
-                    </p>
-                  )}
-                  {realm && (
-                    <Link
-                      href={`/realms/${realm.slug}`}
-                      className="beat-link mt-6 inline-block text-base text-realm-accent underline underline-offset-4"
-                    >
-                      {t("visitRealm")}
-                    </Link>
-                  )}
-                  {label === "ascent" && (
-                    <Link
-                      href="/finder"
-                      className="beat-link rule font-display mt-8 inline-block border px-8 py-3 text-xl tracking-[0.1em] text-realm-accent hover:border-realm-accent"
-                    >
-                      {t("ascentCta")}
-                    </Link>
-                  )}
+                  {/* the scrim sits under the text and over the canvas, and ends just past the text's far edge */}
+                  <div className={scrim ? "relative isolate w-fit max-w-2xl" : undefined}>
+                    {scrim && (
+                      <div aria-hidden className="beat-scrim" style={{ "--scrim": scrimCss() } as CSSProperties} />
+                    )}
+                    <h2 data-engrave className="font-display text-4xl text-realm-accent sm:text-6xl">
+                      {title}
+                    </h2>
+                    {line && (
+                      <p data-engrave-line className="mt-4 max-w-xl text-lg leading-relaxed text-realm-ink/90 sm:text-xl">
+                        {line}
+                      </p>
+                    )}
+                    {realm && (
+                      <Link
+                        href={`/realms/${realm.slug}`}
+                        className="beat-link mt-6 inline-block text-base text-realm-accent underline underline-offset-4"
+                      >
+                        {t("visitRealm")}
+                      </Link>
+                    )}
+                    {label === "ascent" && (
+                      <Link
+                        href="/finder"
+                        className="beat-link rule font-display mt-8 inline-block border px-8 py-3 text-xl tracking-[0.1em] text-realm-accent hover:border-realm-accent"
+                      >
+                        {t("ascentCta")}
+                      </Link>
+                    )}
+                  </div>
                 </div>
               </div>
             );
