@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import type { FragranceDetail } from "@/lib/catalog";
 import { getStock } from "@/lib/catalog";
-import { formatAED } from "@/lib/money";
+import { Price } from "@/components/price";
 import { formatVariantLabel } from "@/lib/units";
 import { VariantPicker } from "@/components/cart/variant-picker";
 
@@ -22,10 +22,11 @@ export async function VariantStock(props: { fragranceId: string; variants: Varia
       variants={props.variants.map((v) => ({
         id: v.id,
         label: formatVariantLabel(v.label, props.locale),
-        price: formatAED(v.priceFils, props.locale),
+        priceFils: v.priceFils,
         stock: stock[v.id] ?? 0,
         status: status(stock[v.id] ?? 0),
       }))}
+      locale={props.locale}
       strings={{
         size: t("size"),
         quantity: t("quantity"),
@@ -48,7 +49,7 @@ export async function VariantList({ variants, locale }: { variants: Variants; lo
         <li key={v.id} className="rule flex items-baseline justify-between gap-4 border-t py-3 last:border-b">
           <span className="text-lg">{formatVariantLabel(v.label, locale)}</span>
           <span className="text-base text-realm-ink/60">{t("stockChecking")}</span>
-          <span className="font-display text-lg tabular-nums">{formatAED(v.priceFils, locale)}</span>
+          <Price fils={v.priceFils} locale={locale} className="font-display text-lg" />
         </li>
       ))}
     </ul>

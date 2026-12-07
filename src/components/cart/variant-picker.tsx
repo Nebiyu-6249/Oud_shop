@@ -2,12 +2,13 @@
 
 import { useId, useState } from "react";
 import { Link } from "@/i18n/navigation";
+import { Price } from "@/components/price";
 import { cart, CART_MAX_QTY } from "./store";
 
 export type PickerVariant = {
   id: string;
   label: string;
-  price: string;
+  priceFils: number;
   stock: number;
   status: string;
 };
@@ -15,7 +16,7 @@ export type PickerVariant = {
 type Strings = { size: string; quantity: string; add: string; added: string; viewCart: string; decrease: string; increase: string };
 
 /** Choose a size and quantity, then add to the cart. Sold-out sizes are shown but disabled. */
-export function VariantPicker({ variants, strings }: { variants: PickerVariant[]; strings: Strings }) {
+export function VariantPicker({ variants, strings, locale }: { variants: PickerVariant[]; strings: Strings; locale: string }) {
   const name = useId();
   const firstAvailable = variants.find((v) => v.stock > 0)?.id ?? null;
   const [selected, setSelected] = useState<string | null>(firstAvailable);
@@ -52,7 +53,7 @@ export function VariantPicker({ variants, strings }: { variants: PickerVariant[]
                 <span className="text-lg">{v.label}</span>
               </span>
               <span className="text-base text-realm-ink/75">{v.status}</span>
-              <span className="font-display text-lg tabular-nums">{v.price}</span>
+              <Price fils={v.priceFils} locale={locale} className="font-display text-lg" />
             </label>
           );
         })}

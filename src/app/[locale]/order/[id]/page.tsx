@@ -7,7 +7,8 @@ import { Suspense } from "react";
 import { Link } from "@/i18n/navigation";
 import { OrderStatus } from "@/components/cart/order-status";
 import { db } from "@/lib/db";
-import { formatAED, lineTotal } from "@/lib/money";
+import { lineTotal } from "@/lib/money";
+import { Price } from "@/components/price";
 import { formatVariantLabel } from "@/lib/units";
 import { joinList } from "@/lib/text";
 
@@ -72,11 +73,11 @@ async function OrderDetails({ id }: { id: string }) {
                 {ar ? item.variant.fragrance.nameAr : item.variant.fragrance.nameEn}
               </Link>
               <span className="block text-base text-realm-ink/70">
-                {joinList([formatVariantLabel(item.variant.label, locale), `${item.qty} \u00d7 ${formatAED(item.unitPriceFils, locale)}`], locale)}
+                {joinList([formatVariantLabel(item.variant.label, locale), `${item.qty} \u00d7`], locale)} <Price fils={item.unitPriceFils} locale={locale} />
               </span>
             </span>
-            <span className="font-display text-lg tabular-nums">
-              {formatAED(lineTotal(item.unitPriceFils, item.qty), locale)}
+            <span className="font-display text-lg">
+              <Price fils={lineTotal(item.unitPriceFils, item.qty)} locale={locale} />
             </span>
           </li>
         ))}
@@ -84,11 +85,15 @@ async function OrderDetails({ id }: { id: string }) {
       <dl className="mt-6">
         <div className="flex items-baseline justify-between">
           <dt className="font-display text-xl">{order.status === "PAID" ? t("total") : t("totalDue")}</dt>
-          <dd className="font-display text-2xl tabular-nums">{formatAED(order.totalFils, locale)}</dd>
+          <dd className="font-display text-2xl">
+            <Price fils={order.totalFils} locale={locale} />
+          </dd>
         </div>
         <div className="mt-1 flex items-baseline justify-between text-base text-realm-ink/75">
           <dt>{t("vat")}</dt>
-          <dd className="tabular-nums">{formatAED(order.vatFils, locale)}</dd>
+          <dd>
+            <Price fils={order.vatFils} locale={locale} />
+          </dd>
         </div>
       </dl>
     </>

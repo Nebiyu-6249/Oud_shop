@@ -6,7 +6,8 @@ import { type FormEvent, useState, useSyncExternalStore } from "react";
 import { Link } from "@/i18n/navigation";
 import { Flacon } from "@/components/flacon/flacon";
 import type { CartCatalogEntry } from "@/lib/catalog";
-import { formatAED, lineTotal, vatFromInclusive } from "@/lib/money";
+import { lineTotal, vatFromInclusive } from "@/lib/money";
+import { Price } from "@/components/price";
 import { formatVariantLabel } from "@/lib/units";
 import { joinList } from "@/lib/text";
 import { CART_MAX_QTY, cart, useCart } from "./store";
@@ -116,7 +117,9 @@ export function CartView({ catalog, locale }: { catalog: CartCatalogEntry[]; loc
                       )}
                       {item && (
                         <p className="text-base text-realm-ink/70">
-                          {joinList([formatVariantLabel(item.label, locale), formatAED(item.priceFils, locale)], locale)}
+                          {joinList([formatVariantLabel(item.label, locale)], locale)}
+                          {ar ? "، " : ", "}
+                          <Price fils={item.priceFils} locale={locale} />
                         </p>
                       )}
                       <div className="mt-3 flex items-center gap-4">
@@ -165,8 +168,8 @@ export function CartView({ catalog, locale }: { catalog: CartCatalogEntry[]; loc
                         </p>
                       )}
                     </div>
-                    <span className="font-display text-lg tabular-nums">
-                      {item ? formatAED(lineTotal(item.priceFils, line.qty), locale) : ""}
+                    <span className="font-display text-lg">
+                      {item ? <Price fils={lineTotal(item.priceFils, line.qty)} locale={locale} /> : ""}
                     </span>
                   </div>
                 </li>
@@ -178,11 +181,15 @@ export function CartView({ catalog, locale }: { catalog: CartCatalogEntry[]; loc
             <dl className="rule border-y py-4">
               <div className="flex items-baseline justify-between">
                 <dt className="font-display text-xl">{t("total")}</dt>
-                <dd className="font-display text-2xl tabular-nums">{formatAED(total, locale)}</dd>
+                <dd className="font-display text-2xl">
+                  <Price fils={total} locale={locale} />
+                </dd>
               </div>
               <div className="mt-1 flex items-baseline justify-between text-base text-realm-ink/75">
                 <dt>{t("vat")}</dt>
-                <dd className="tabular-nums">{formatAED(vatFromInclusive(total), locale)}</dd>
+                <dd>
+                  <Price fils={vatFromInclusive(total)} locale={locale} />
+                </dd>
               </div>
             </dl>
             <p className="mt-2 text-sm text-realm-ink/60">{t("vatNote")}</p>

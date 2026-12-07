@@ -16,6 +16,19 @@ export function lineTotal(unitPriceFils: number, qty: number): number {
   return unitPriceFils * qty;
 }
 
+/**
+ * The amount alone, for display beside the dirham sign (see Price): grouped
+ * digits, no decimals for whole dirhams, two otherwise.
+ */
+export function formatAmount(fils: number, locale: string): string {
+  assertFils(fils);
+  return new Intl.NumberFormat(locale === "ar" ? "ar-AE" : "en-AE", {
+    minimumFractionDigits: fils % 100 === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(fils / 100);
+}
+
+/** Plain text with the currency code, for places that cannot hold markup: live regions, structured data. */
 export function formatAED(fils: number, locale: string): string {
   assertFils(fils);
   const tag = locale === "ar" ? "ar-AE" : "en-AE";

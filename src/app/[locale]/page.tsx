@@ -19,6 +19,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const firstSentence = (s: string) => s.split(/(?<=[.!?۔])\s/)[0];
+/** The first sentence, then the rest. */
+const splitFirst = (s: string) => {
+  const first = firstSentence(s);
+  const rest = s.slice(first.length).trim();
+  return rest ? [first, rest] : [first];
+};
 
 export default async function HomePage() {
   const locale = await rootParams.locale();
@@ -56,9 +62,29 @@ export default async function HomePage() {
                 <div key={label} data-beat={label} data-active {...beatData(label)} className="beat absolute inset-0 flex items-center" style={beatStyle(label)}>
                   <div className="mx-auto w-full max-w-7xl px-5 sm:px-10">
                     <div className="max-w-2xl">
-                      <h1 className="font-display text-5xl leading-[1.05] sm:text-7xl">{t("heroTitle")}</h1>
-                      <p className="mt-8 text-xl leading-relaxed text-realm-ink/90 sm:text-2xl">{t("heroBody")}</p>
-                      <p className="mt-10 text-base text-realm-ink/70">{t("scrollHint")}</p>
+                      <p className="font-display text-sm tracking-[0.25em] text-realm-accent uppercase">{t("eyebrow")}</p>
+                      {/* the H1 is the page's largest element (its LCP): the line below is two short paragraphs, never one big one */}
+                      <h1 className="font-display mt-4 text-5xl leading-[1.05] sm:text-7xl">{t("heroTitle")}</h1>
+                      {splitFirst(t("heroBody")).map((part, i) => (
+                        <p key={i} className={`${i ? "mt-2" : "mt-6"} max-w-xl text-base leading-relaxed text-realm-ink/90 sm:text-xl`}>
+                          {part}
+                        </p>
+                      ))}
+                      <div className="mt-8 flex flex-wrap items-center gap-4">
+                        <Link
+                          href="/shop"
+                          className="font-display inline-block bg-realm-accent px-7 py-3 text-lg tracking-[0.08em] text-night hover:bg-realm-ink"
+                        >
+                          {t("shopCta")}
+                        </Link>
+                        <Link
+                          href="/finder"
+                          className="font-display rule inline-block border px-7 py-3 text-lg tracking-[0.08em] text-realm-accent hover:border-realm-accent"
+                        >
+                          {t("finderCta")}
+                        </Link>
+                      </div>
+                      <p className="mt-8 text-sm text-realm-ink/65">{t("scrollHint")}</p>
                     </div>
                   </div>
                 </div>
@@ -93,6 +119,11 @@ export default async function HomePage() {
                     <h2 data-engrave className="font-display text-4xl text-realm-accent sm:text-6xl">
                       {title}
                     </h2>
+                    {realm && (
+                      <p className="font-display mt-2 text-lg tracking-[0.06em] text-realm-ink sm:text-xl">
+                        {ar ? realm.taglineAr : realm.taglineEn}
+                      </p>
+                    )}
                     {line && (
                       <p data-engrave-line className="mt-4 max-w-xl text-lg leading-relaxed text-realm-ink/90 sm:text-xl">
                         {line}

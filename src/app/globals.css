@@ -228,3 +228,127 @@ html[data-navigated] main {
     scroll-behavior: auto !important;
   }
 }
+
+/* Prices: the dirham sign left of the number, as tall as lining numerals, in the text colour. */
+.price {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.14em;
+  unicode-bidi: isolate;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+.price-sign {
+  /* the glyph's box is 1000 by 870: this height matches lining figures in the house faces */
+  width: 0.78em !important;
+  height: 0.68em !important;
+  vertical-align: baseline !important;
+  align-self: baseline;
+  flex: none;
+}
+
+/*
+ * The shop menu: a full-height sheet below 80rem (opened from the Shop
+ * button, a native popover), the categories inline in the header above it.
+ */
+.shop-menu {
+  position: fixed;
+  inset: 0;
+  inline-size: 100dvw;
+  block-size: 100dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 1rem 1.25rem 2rem;
+  border: 0;
+  overflow: auto;
+  background: var(--realm-base);
+  color: var(--realm-ink);
+}
+.shop-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block-end: 1rem;
+  border-block-end: 1px solid color-mix(in srgb, var(--realm-accent) 30%, transparent);
+}
+.shop-menu-list {
+  display: grid;
+  gap: 1.25rem;
+  padding-block-start: 1.5rem;
+  font-size: 1.5rem;
+}
+.shop-menu-list a {
+  font-size: inherit;
+}
+.shop-menu::backdrop {
+  background: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shop-menu {
+    transition:
+      opacity 0.25s ease,
+      translate 0.25s ease,
+      display 0.25s allow-discrete,
+      overlay 0.25s allow-discrete;
+    transition-behavior: allow-discrete;
+  }
+  .shop-menu:not(:popover-open) {
+    opacity: 0;
+    translate: 0 -0.75rem;
+  }
+  @starting-style {
+    .shop-menu:popover-open {
+      opacity: 0;
+      translate: 0 -0.75rem;
+    }
+  }
+}
+@media (width >= 80rem) {
+  /* wide: the same list, inline in the header; never a popover */
+  .shop-menu,
+  .shop-menu:not(:popover-open) {
+    display: block;
+    position: static;
+    inset: auto;
+    inline-size: auto;
+    block-size: auto;
+    padding: 0;
+    overflow: visible;
+    background: transparent;
+    color: inherit;
+    opacity: 1;
+    translate: none;
+  }
+  .shop-menu-head {
+    display: none;
+  }
+  .shop-menu-list {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 0;
+    font-size: 1rem;
+  }
+}
+@supports not selector(:popover-open) {
+  /* no popovers: the list stays in the header as a plain row of links */
+  .shop-toggle,
+  .shop-menu-head {
+    display: none;
+  }
+  .shop-menu {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    padding: 0;
+    background: transparent;
+  }
+  .shop-menu-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0;
+    font-size: 1rem;
+  }
+}

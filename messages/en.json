@@ -8,7 +8,12 @@
     "realms": "Realms",
     "finder": "The astrolabe",
     "cart": "Cart",
-    "cartCount": "Cart, {count, plural, =0 {empty} one {# item} other {# items}}"
+    "cartCount": "Cart, {count, plural, =0 {empty} one {# item} other {# items}}",
+    "title": "Asturlab | Oud house in Dubai",
+    "description": "Pure oud oil, oud wood, bakhoor and perfume, blended in Dubai.",
+    "shop": "Shop",
+    "rituals": "Rituals",
+    "close": "Close"
   },
   "Fragrance": {
     "realm": "Realm",
@@ -27,7 +32,7 @@
     "soldOut": "Sold out",
     "flaconLabel": "Engraved drawing of the {name} bottle",
     "ornamentLabel": "Engraved {name}",
-    "fromPrice": "From {price}",
+    "fromPrice": "From <price></price>",
     "inRealm": "From {realm}",
     "size": "Size",
     "quantity": "Quantity",
@@ -82,8 +87,8 @@
     "enter": "Enter {realm}"
   },
   "Home": {
-    "heroTitle": "Perfume you find by hand",
-    "heroBody": "Agarwood, resin and flowers from four realms, distilled in Dubai. Nobody can smell a perfume through a screen, so turn the astrolabe instead and let it point you to three.",
+    "heroTitle": "Oud to wear. Oud to burn.",
+    "heroBody": "Pure oud oil, oud wood, bakhoor and perfume, blended in Dubai. Nobody can smell through a screen, so turn the astrolabe and it will point you to three, then try all three as samples.",
     "realmsHeading": "Four realms",
     "featuredHeading": "From each realm",
     "sequenceLabel": "The house, told on the plate of an astrolabe",
@@ -92,7 +97,11 @@
     "ascentTitle": "Four realms, one instrument",
     "ascentCta": "Find your scent",
     "visitRealm": "Enter the realm",
-    "scrollHint": "Scroll, or use the arrow keys, to turn the plate"
+    "scrollHint": "Scroll, or use the arrow keys, to turn the plate",
+    "eyebrow": "House of oud, Dubai",
+    "shopCta": "Shop oud",
+    "finderCta": "Turn the astrolabe",
+    "shopRealm": "Shop the realm"
   },
   "Finder": {
     "title": "The astrolabe",
@@ -110,7 +119,7 @@
     "closestTitle": "The closest we have",
     "closestBody": "Nothing we make matches all three settings, so these are the nearest.",
     "rank": "Number {rank}:",
-    "from": "from {price}",
+    "from": "from <price></price>",
     "family_same": "Same family",
     "family_neighbour": "Neighbouring family",
     "family_opposite": "Different family",
@@ -164,5 +173,18 @@
     "totalDue": "Total",
     "vat": "of which VAT at 5%",
     "continue": "Back to the house"
+  },
+  "Category": {
+    "oud-oil": "Oud oil",
+    "oud-wood": "Oud wood",
+    "bakhoor": "Bakhoor",
+    "perfume-oil": "Perfume oil",
+    "perfume": "Perfume",
+    "burners": "Burners"
+  },
+  "Footer": {
+    "nav": "Footer",
+    "fiction": "Asturlab is a fictional brand. Payments are in Stripe test mode and nothing ships.",
+    "portfolio": "A portfolio project by <link>Nebiyu Gemedu</link>"
   }
 }

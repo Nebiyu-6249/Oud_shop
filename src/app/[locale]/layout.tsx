@@ -6,6 +6,8 @@ import { notFound } from "next/navigation";
 import * as rootParams from "next/root-params";
 import { directionOf, routing } from "@/i18n/routing";
 import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+import { siteUrl } from "@/lib/site-url";
 import { Grade } from "@/components/realm/grade";
 import { getGradeMap } from "@/lib/catalog";
 import { MotionLayer } from "@/components/motion/motion-layer";
@@ -13,13 +15,6 @@ import { StageHost } from "@/components/stage/stage-host";
 import { inscription } from "@/components/astrolabe/inscription";
 import "../globals.css";
 
-/** The public origin: set explicitly, or the production domain Vercel provides. */
-function siteUrl(): URL | undefined {
-  const explicit = process.env.NEXT_PUBLIC_SITE_URL;
-  if (explicit) return new URL(explicit);
-  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  return vercel ? new URL(`https://${vercel}`) : undefined;
-}
 
 const cinzel = Cinzel({ subsets: ["latin"], variable: "--font-cinzel", display: "swap" });
 const garamond = EB_Garamond({ subsets: ["latin"], variable: "--font-garamond", display: "swap" });
@@ -44,8 +39,8 @@ export function generateStaticParams() {
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Site");
   return {
-    title: { default: t("name"), template: `%s | ${t("name")}` },
-    description: t("tagline"),
+    title: { default: t("title"), template: `%s | ${t("name")}` },
+    description: t("description"),
     metadataBase: siteUrl(),
   };
 }
@@ -81,6 +76,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
           <Grade palettes={grade.palettes} fragranceRealm={grade.fragranceRealm}>
             <SiteHeader />
             <div className="flex-1">{children}</div>
+            <SiteFooter />
             <MotionLayer />
           </Grade>
         </NextIntlClientProvider>

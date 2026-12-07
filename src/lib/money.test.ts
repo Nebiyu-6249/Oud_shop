@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatAED, lineTotal, vatFromInclusive } from "./money";
+import { formatAED, formatAmount, lineTotal, vatFromInclusive } from "./money";
 
 describe("vatFromInclusive", () => {
   it("extracts 5% VAT from an inclusive total", () => {
@@ -44,5 +44,23 @@ describe("formatAED", () => {
 
   it("keeps two decimals when there are fils", () => {
     expect(formatAED(54_76, "en")).toMatch(/54\.76/);
+  });
+});
+
+describe("formatAmount", () => {
+  it("is the number alone: the dirham sign is drawn beside it, never part of the text", () => {
+    expect(formatAmount(1_150_00, "en")).toBe("1,150");
+    expect(formatAmount(54_76, "en")).toBe("54.76");
+    expect(formatAmount(1_150_00, "en")).not.toMatch(/AED|د\.إ|\u20C3/);
+    expect(formatAmount(1_150_00, "ar")).not.toMatch(/AED|د\.إ|\u20C3/);
+  });
+
+  it("formats Arabic with the ar-AE digits and separators", () => {
+    expect(formatAmount(54_76, "ar")).toBe(new Intl.NumberFormat("ar-AE", { minimumFractionDigits: 2 }).format(54.76));
+  });
+
+  it("rejects negative or fractional fils", () => {
+    expect(() => formatAmount(-1, "en")).toThrow(RangeError);
+    expect(() => formatAmount(1.5, "en")).toThrow(RangeError);
   });
 });

@@ -20,6 +20,9 @@ export type SeedRealm = {
   nameAr: string;
   storyEn: string;
   storyAr: string;
+  /** What the realm sells, in plain words. */
+  taglineEn: string;
+  taglineAr: string;
   palette: Palette;
   sortOrder: number;
 };
@@ -74,6 +77,8 @@ export const realms: SeedRealm[] = [
       "High in the cold, a walled house of grey stone keeps its censers burning through the winter. Resin smoke hangs in the vaults and does not move. The air is iron and frost, juniper on the hillside, frankincense on the coals. Its perfumes are clear and dry, like breath you can see.",
     storyAr:
       "في أعالي البرد دارٌ مسوّرة من حجر رمادي، تُبقي مباخرها مشتعلة طوال الشتاء. يعلق دخان الراتنج في الأقبية ولا يتحرك. الهواء حديد وصقيع، عرعر على السفح ولبان على الجمر. عطورها صافية جافة، كأنفاس تراها في البرد.",
+    taglineEn: "Frankincense and resins",
+    taglineAr: "لبان وراتنجات",
     palette: { base: "#0A0D10", surface: "#141B21", accent: "#A9C1CF", ink: "#E4E8E8", glow: "#4F6B7E" },
     sortOrder: 1,
   },
@@ -85,6 +90,8 @@ export const realms: SeedRealm[] = [
       "Behind a horseshoe arch, a long pool lies between orange trees and walls of turquoise tile. Nothing moves the water, so the roses grow twice: once on the bough and once below it. Here the flowers are picked at dawn, before the heat takes them, and kept in the cool of the arcade.",
     storyAr:
       "خلف قوس على هيئة حدوة، تمتد بركة طويلة بين أشجار البرتقال وجدران من الزليج الفيروزي. لا شيء يحرّك الماء، فينبت الورد مرتين: مرة على الغصن ومرة تحته. هنا تُقطف الأزهار عند الفجر قبل أن يأخذها الحرّ، وتُحفظ في ظلّ الرواق.",
+    taglineEn: "Taif rose and white flowers",
+    taglineAr: "ورد طائفي وأزهار بيضاء",
     palette: { base: "#081110", surface: "#10201E", accent: "#4FB3A9", ink: "#F2E8DA", glow: "#C27A72" },
     sortOrder: 2,
   },
@@ -96,6 +103,8 @@ export const realms: SeedRealm[] = [
       "Agarwood is the heartwood a tree makes when it is wounded and survives. The Kiln is where that wood meets the coal: a low room of blackened brick, its air gold with saffron and slow with smoke. Its perfumes are dense and warm, and made for the evening.",
     storyAr:
       "العود هو قلب الشجرة الذي تصنعه حين تُجرح فتنجو. وفي الأتون يلتقي هذا الخشب بالجمر: غرفة منخفضة من آجرّ مسودّ، هواؤها ذهبي بالزعفران وثقيل بالدخان. عطورها كثيفة دافئة، صُنعت للمساء.",
+    taglineEn: "Oud and saffron",
+    taglineAr: "عود وزعفران",
     palette: { base: "#0B0807", surface: "#1A1210", accent: "#C9A24A", ink: "#EFE3CB", glow: "#9E2A1C" },
     sortOrder: 3,
   },
@@ -107,6 +116,8 @@ export const realms: SeedRealm[] = [
       "At the last well before the sand, the caravans unload in a square courtyard of mud brick. Saddles are oiled, cardamom is pounded for coffee, and sandalwood traded by weight. The perfumes of the road are dry woods and leather, warmed by sun all day and by fire all night.",
     storyAr:
       "عند آخر بئر قبل الرمل، تحطّ القوافل أحمالها في فناء مربّع من الطين. تُدهن السروج، ويُدقّ الهيل للقهوة، ويُباع الصندل بالوزن. عطور الطريق أخشاب جافة وجلد، تدفئها الشمس نهارًا والنار ليلًا.",
+    taglineEn: "Woods, leather and smoke",
+    taglineAr: "أخشاب وجلد ودخان",
     palette: { base: "#120D08", surface: "#231910", accent: "#D19A48", ink: "#F0E2C8", glow: "#7A4A2A" },
     sortOrder: 4,
   },

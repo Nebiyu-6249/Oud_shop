@@ -13,7 +13,7 @@ import {
   WHEEL,
   findFragrances,
 } from "@/lib/finder";
-import { formatAED } from "@/lib/money";
+import { Price } from "@/components/price";
 import { joinList } from "@/lib/text";
 import { AstrolabeView } from "./astrolabe-view";
 import { DragSurface } from "./drag-surface";
@@ -182,7 +182,9 @@ export function Finder({
                         {f.name}
                       </span>
                       <span className="block text-base text-realm-ink/70">
-                        {joinList([f.realmName, f.formLabel, t("from", { price: formatAED(f.fromFils, locale) })], locale)}
+                        {joinList([f.realmName, f.formLabel], locale)}
+                        {locale === "ar" ? "، " : ", "}
+                        {t.rich("from", { price: () => <Price fils={f.fromFils} locale={locale} /> })}
                       </span>
                       <span className="block text-sm text-realm-ink/60">
                         {joinList(

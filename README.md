@@ -45,7 +45,7 @@ Environment variables:
 | --- | --- | --- |
 | `DATABASE_URL` | yes | Neon pooled connection string (the `-pooler` host) |
 | `DIRECT_URL` | recommended | Neon direct connection string, used only for migrations; falls back to `DATABASE_URL_UNPOOLED` (set by Vercel's Neon integration), then `DATABASE_URL` |
-| `NEXT_PUBLIC_SITE_URL` | optional | public origin for canonical links; on Vercel it falls back to the production domain |
+| `NEXT_PUBLIC_SITE_URL` | set it in every deployed environment | the public origin for canonical and hreflang links, structured data and OG images; without it, the Vercel production domain, then localhost |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | for payments | test mode only; without them the cart says payments are not set up |
 
 Catalogue pages are prerendered; stock on the fragrance page, checkout and the Stripe webhook run per request in serverless functions.

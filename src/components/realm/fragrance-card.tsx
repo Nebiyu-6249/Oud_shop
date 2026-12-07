@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { FragranceCard as Card } from "@/lib/catalog";
-import { formatAED } from "@/lib/money";
+import { Price } from "@/components/price";
 import { Flacon } from "@/components/flacon/flacon";
 
 export async function FragranceCard({ f, locale }: { f: Card; locale: string }) {
@@ -21,8 +21,8 @@ export async function FragranceCard({ f, locale }: { f: Card; locale: string }) 
       />
       <h3 className="font-display mt-4 text-2xl group-hover:text-realm-accent">{name}</h3>
       <p className="mt-1 text-base text-realm-ink/70">{tForm(f.form)}</p>
-      <p className="mt-auto pt-3 text-base tabular-nums">
-        {t("fromPrice", { price: formatAED(f.fromFils, locale) })}
+      <p className="mt-auto pt-3 text-base">
+        {t.rich("fromPrice", { price: () => <Price fils={f.fromFils} locale={locale} /> })}
       </p>
     </Link>
   );

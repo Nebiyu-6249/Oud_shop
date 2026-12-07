@@ -54,6 +54,9 @@ model Realm {
   nameAr     String
   storyEn    String
   storyAr    String
+  /// What the realm sells, in plain words: "Frankincense and resins"
+  taglineEn  String
+  taglineAr  String
   /// { base, surface, accent, ink, glow } as hex strings
   palette    Json
   sortOrder  Int
