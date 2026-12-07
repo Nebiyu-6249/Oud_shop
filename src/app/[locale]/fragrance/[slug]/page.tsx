@@ -30,7 +30,9 @@ export async function generateMetadata({
   };
 }
 
-export default async function FragrancePage({ params }: PageProps<"/[locale]/fragrance/[slug]">) {
+export default async function FragrancePage({
+  params,
+}: PageProps<"/[locale]/fragrance/[slug]">) {
   const { slug } = await params;
   const locale = await rootParams.locale();
   const f = await getFragrance(slug);
@@ -42,6 +44,7 @@ export default async function FragrancePage({ params }: PageProps<"/[locale]/fra
   const tForm = await getTranslations("Form");
   const tWear = await getTranslations("Wear");
   const tSub = await getTranslations("Subfamily");
+  const tOrigin = await getTranslations("Origin");
   const name = ar ? f.nameAr : f.nameEn;
 
   return (
@@ -54,7 +57,9 @@ export default async function FragrancePage({ params }: PageProps<"/[locale]/fra
           >
             {ar ? f.realm.nameAr : f.realm.nameEn}
           </Link>
-          <h1 className="font-display mt-3 text-5xl leading-tight sm:text-6xl">{name}</h1>
+          <h1 className="font-display mt-3 text-5xl leading-tight sm:text-6xl">
+            {name}
+          </h1>
           <p className="mt-2 text-realm-ink/75">{tForm(f.form)}</p>
         </header>
 
@@ -68,46 +73,79 @@ export default async function FragrancePage({ params }: PageProps<"/[locale]/fra
         </div>
 
         <section className="space-y-8">
-          <p data-reveal="lines" className="text-xl leading-relaxed">{ar ? f.storyAr : f.storyEn}</p>
+          <p data-reveal="lines" className="text-xl leading-relaxed">
+            {ar ? f.storyAr : f.storyEn}
+          </p>
 
-          <dl className="rule grid grid-cols-2 gap-x-6 gap-y-4 border-t pt-6 text-base">
-            <div>
-              <dt className="text-realm-ink/65">{t("family")}</dt>
-              <dd>
-                {tFamily(f.family)}
-                <span className="text-realm-ink/65">
-                  {ar ? "، " : ", "}
-                  {tSub(f.subfamily)}
-                </span>
-              </dd>
-            </div>
-            <div>
-              <dt className="text-realm-ink/65">{t("wear")}</dt>
-              <dd>{tWear(f.wear)}</dd>
-            </div>
-            <div className="col-span-2">
-              <dt className="text-realm-ink/65">{t("intensity")}</dt>
-              <dd>
-                <IntensityMarks value={f.intensity} label={t("intensityValue", { value: f.intensity })} />
-              </dd>
-            </div>
-          </dl>
+          {f.origin && (
+            <p className="text-base">
+              <span className="text-realm-ink/65">{t("origin")}</span>{" "}
+              <span>{tOrigin(f.origin)}</span>
+            </p>
+          )}
+
+          {/* a burner is not a scent: no family, wear, intensity or notes */}
+          {f.family && f.wear && f.intensity !== null && (
+            <dl className="rule grid grid-cols-2 gap-x-6 gap-y-4 border-t pt-6 text-base">
+              <div>
+                <dt className="text-realm-ink/65">{t("family")}</dt>
+                <dd>
+                  {tFamily(f.family)}
+                  <span className="text-realm-ink/65">
+                    {ar ? "، " : ", "}
+                    {tSub(f.subfamily)}
+                  </span>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-realm-ink/65">{t("wear")}</dt>
+                <dd>{tWear(f.wear)}</dd>
+              </div>
+              <div className="col-span-2">
+                <dt className="text-realm-ink/65">{t("intensity")}</dt>
+                <dd>
+                  <IntensityMarks
+                    value={f.intensity}
+                    label={t("intensityValue", { value: f.intensity })}
+                  />
+                </dd>
+              </div>
+            </dl>
+          )}
         </section>
 
         <div className="space-y-10">
-          <section aria-labelledby="notes-heading">
-            <h2 id="notes-heading" className="font-display text-2xl text-realm-accent">
-              {t("notes")}
-            </h2>
-            <NotesDisplay structure={f.structure} notes={f.notes} locale={locale} />
-          </section>
+          {f.structure && f.notes.length > 0 && (
+            <section aria-labelledby="notes-heading">
+              <h2
+                id="notes-heading"
+                className="font-display text-2xl text-realm-accent"
+              >
+                {t("notes")}
+              </h2>
+              <NotesDisplay
+                structure={f.structure}
+                notes={f.notes}
+                locale={locale}
+              />
+            </section>
+          )}
 
           <section aria-labelledby="variants-heading">
-            <h2 id="variants-heading" className="font-display text-2xl text-realm-accent">
+            <h2
+              id="variants-heading"
+              className="font-display text-2xl text-realm-accent"
+            >
               {t("variants")}
             </h2>
-            <Suspense fallback={<VariantList variants={f.variants} locale={locale} />}>
-              <VariantStock fragranceId={f.id} variants={f.variants} locale={locale} />
+            <Suspense
+              fallback={<VariantList variants={f.variants} locale={locale} />}
+            >
+              <VariantStock
+                fragranceId={f.id}
+                variants={f.variants}
+                locale={locale}
+              />
             </Suspense>
             <p className="mt-3 text-sm text-realm-ink/65">{t("vatIncluded")}</p>
           </section>

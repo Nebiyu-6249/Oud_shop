@@ -21,6 +21,12 @@ enum Form {
   EXTRAIT
   ATTAR
   BAKHOOR
+  /// Dehn al oud: pure oud oil
+  OUD_OIL
+  /// Oud wood chips, burnt on charcoal or an electric burner
+  OUD_WOOD
+  /// An incense burner
+  MABKHARA
 }
 
 enum Structure {
@@ -70,13 +76,17 @@ model Fragrance {
   nameAr       String
   realmId      String
   realm        Realm           @relation(fields: [realmId], references: [id])
-  family       Family
+  /// family, structure, intensity and wear are null only for a MABKHARA,
+  /// which is not a scent; the seed validator enforces this.
+  family       Family?
   subfamily    String
   form         Form
-  structure    Structure
+  structure    Structure?
   /// 1 to 5
-  intensity    Int
-  wear         Wear
+  intensity    Int?
+  wear         Wear?
+  /// Where the agarwood grew, for OUD_OIL and OUD_WOOD: "Cambodia", "Assam, India"
+  origin       String?
   storyEn      String
   storyAr      String
   /// Drives the engraved SVG flacon generator; see src/lib/flacon.ts
@@ -97,6 +107,8 @@ model Variant {
   priceFils   Int
   sku         String      @unique
   stock       Int
+  /// The sample size: 2 ml for oils and perfumes, 6 g for bakhoor and oud wood
+  sample      Boolean     @default(false)
   orderItems  OrderItem[]
 
   @@index([fragranceId])

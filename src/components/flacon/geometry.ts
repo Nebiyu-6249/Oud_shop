@@ -1,7 +1,8 @@
 // Builds an engraved flacon from FlaconParams. Pure: the same params always
 // give the same drawing, so it renders on the server with no client code.
 
-import type { FlaconParams } from "@/lib/flacon";
+import type { BottleParams as FlaconParams, FlaconParams as AnyParams } from "@/lib/flacon";
+import { buildChest, buildMabkhara } from "./vessels";
 import { type P, type Stroke, circle, curveSegments, leaf, line, poly, pt, r2, smooth } from "./kit";
 
 export const VIEW_W = 200;
@@ -271,7 +272,14 @@ function cartouche(prof: Profile) {
   return { d, x, y: y - size * 0.08, size: size * 0.82 };
 }
 
-export function buildFlacon(p: FlaconParams): FlaconDrawing {
+/** Any product's drawing: a bottle, or the chip box or mabkhara. */
+export function buildFlacon(p: AnyParams): FlaconDrawing {
+  if (p.kind === "chest") return buildChest();
+  if (p.kind === "mabkhara") return buildMabkhara(p);
+  return buildBottle(p);
+}
+
+function buildBottle(p: FlaconParams): FlaconDrawing {
   const prof = profile(p);
   const body = outline(prof.pts);
   const inside: Stroke[] = [...cylinderShading(prof)];

@@ -115,7 +115,10 @@ describe("findFragrances", () => {
   });
 
   it("always returns three distinct picks from the real catalogue", () => {
-    const catalogue = fragrances.map((f) => c(f.slug, f.family, f.wear, f.intensity, f.realmSlug));
+    // as the finder sees it: burners are not scents, so they are left out
+    const catalogue = fragrances.flatMap((f) =>
+      f.family && f.wear && f.intensity !== null ? [c(f.slug, f.family, f.wear, f.intensity, f.realmSlug)] : [],
+    );
     for (const family of WHEEL)
       for (const wear of WEAR_CHOICES)
         for (let intensity = 1; intensity <= 5; intensity++) {

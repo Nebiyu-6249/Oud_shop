@@ -75,12 +75,13 @@ type CardRow = {
   form: FragranceDetail["form"];
   family: FragranceDetail["family"];
   wear: FragranceDetail["wear"];
-  intensity: number;
+  intensity: number | null;
   flaconParams: unknown;
   variants: { priceFils: number }[];
 };
 
-const FORM_ORDER = { EXTRAIT: 0, EDP: 0, ATTAR: 1, BAKHOOR: 2 } as const;
+/** An oud house leads with oud: oil, then wood, then perfume, attar, bakhoor and the burners. */
+export const FORM_ORDER = { OUD_OIL: 0, OUD_WOOD: 1, EXTRAIT: 2, EDP: 2, ATTAR: 3, BAKHOOR: 4, MABKHARA: 5 } as const;
 
 function toCard(f: CardRow) {
   return {

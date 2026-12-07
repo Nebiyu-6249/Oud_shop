@@ -22,6 +22,8 @@ export async function getFinderData(locale: string) {
   const fragrances: FinderFragrance[] = [];
   for (const r of realms) {
     for (const f of r.fragrances) {
+      // a burner is not a scent: the astrolabe only points at what can be smelled
+      if (f.family === null || f.wear === null || f.intensity === null) continue;
       fragrances.push({
         slug: f.slug,
         family: f.family,

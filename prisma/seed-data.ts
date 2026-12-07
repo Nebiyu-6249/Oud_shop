@@ -7,7 +7,7 @@ import type { FlaconParams } from "../src/lib/flacon";
 import type { Palette } from "../src/lib/palette";
 
 type Family = "FLORAL" | "AMBER" | "WOODY" | "FRESH";
-type Form = "EDP" | "EXTRAIT" | "ATTAR" | "BAKHOOR";
+type Form = "EDP" | "EXTRAIT" | "ATTAR" | "BAKHOOR" | "OUD_OIL" | "OUD_WOOD" | "MABKHARA";
 type Structure = "PYRAMID" | "CHORD";
 type Wear = "DAY" | "NIGHT" | "BOTH";
 type Tier = "TOP" | "HEART" | "BASE" | "CHORD";
@@ -32,16 +32,19 @@ export type SeedFragrance = {
   nameEn: string;
   nameAr: string;
   realmSlug: string;
-  family: Family;
+  /** family, structure, intensity and wear are null for a MABKHARA only. */
+  family: Family | null;
   subfamily: string;
   form: Form;
-  structure: Structure;
-  intensity: number;
-  wear: Wear;
+  structure: Structure | null;
+  intensity: number | null;
+  wear: Wear | null;
+  /** Where the agarwood grew: OUD_OIL and OUD_WOOD only. A key of the Origin messages. */
+  origin?: string;
   storyEn: string;
   storyAr: string;
   flaconParams: FlaconParams;
-  variants: { label: string; priceFils: number; sku: string; stock: number }[];
+  variants: { label: string; priceFils: number; sku: string; stock: number; sample?: boolean }[];
   notes: { noteId: string; tier: Tier; weight: number }[];
 };
 
@@ -129,6 +132,8 @@ const v = (label: string, aed: number, sku: string, stock: number) => ({
   sku,
   stock,
 });
+/** The sample size: 2 ml for oils and perfumes, 6 g for bakhoor and oud wood. */
+const sample = (label: string, aed: number, sku: string, stock: number) => ({ ...v(label, aed, sku, stock), sample: true });
 
 export const fragrances: SeedFragrance[] = [
   // The Frost Cloister
@@ -148,7 +153,7 @@ export const fragrances: SeedFragrance[] = [
     storyAr:
       "انطفأت المبخرة في الليل وبردت الصومعة. ما بقي هو طيف الدخان: عرعر وسرو من السفح، ولبان في الحجر، وأرضية من الأرز الجاف تحت ذلك كله.",
     flaconParams: { silhouette: "column", aspect: 0.48, shoulder: 0.15, neck: 0.1, stopper: "dome", engraving: "kufic-band", ornament: "juniper" },
-    variants: [v("100 ml", 980, "AST-CC-EDP-100", 12), v("50 ml", 650, "AST-CC-EDP-050", 20)],
+    variants: [v("100 ml", 980, "AST-CC-EDP-100", 12), v("50 ml", 650, "AST-CC-EDP-050", 20), sample("2 ml", 60, "AST-CC-EDP-S02", 60)],
     notes: [
       { noteId: "note-juniper", tier: "TOP", weight: 3 },
       { noteId: "note-cypress", tier: "TOP", weight: 2 },
@@ -173,7 +178,7 @@ export const fragrances: SeedFragrance[] = [
     storyAr:
       "دموع لبان شاحبة، من النوع الذي تفوح منه قشرة الليمون قبل الدخان، مقطّرة في الصندل مع قليل من البرغموت. وتر واحد مشرق بارد، يبقى قريبًا من الجلد.",
     flaconParams: { silhouette: "vial", aspect: 0.4, shoulder: 0.6, neck: 0.24, stopper: "rod", engraving: "lattice", ornament: "boswellia" },
-    variants: [v("12 ml", 450, "AST-FF-AT-012", 11), v("3 ml", 145, "AST-FF-AT-003", 30)],
+    variants: [v("12 ml", 450, "AST-FF-AT-012", 11), v("3 ml", 145, "AST-FF-AT-003", 30), sample("2 ml", 105, "AST-FF-AT-S02", 60)],
     notes: [
       { noteId: "note-frankincense", tier: "CHORD", weight: 3 },
       { noteId: "note-bergamot", tier: "CHORD", weight: 2 },
@@ -196,7 +201,7 @@ export const fragrances: SeedFragrance[] = [
     storyAr:
       "رقائق عود منقوعة باللبان والمرّ، ثم مجففة على مهل في البرد. ضع واحدة على الجمر فيمتلئ المكان بدخان رمادي طويل، دخان ليلة قُضيت ساهرًا.",
     flaconParams: { silhouette: "jar", aspect: 1.05, shoulder: 0.4, neck: 0.04, stopper: "lid", engraving: "kufic-band", ornament: "commiphora" },
-    variants: [v("60 g", 240, "AST-SV-BK-060", 18), v("120 g", 420, "AST-SV-BK-120", 6)],
+    variants: [v("60 g", 240, "AST-SV-BK-060", 18), v("120 g", 420, "AST-SV-BK-120", 6), sample("6 g", 35, "AST-SV-BK-S06", 40)],
     notes: [
       { noteId: "note-frankincense", tier: "CHORD", weight: 3 },
       { noteId: "note-myrrh", tier: "CHORD", weight: 2 },
@@ -221,7 +226,7 @@ export const fragrances: SeedFragrance[] = [
     storyAr:
       "بتلات ورد تطفو في الحوض عند رأس البركة، صباح اليوم التالي لقطفها. برغموت وزهر برتقال من الأشجار حولها، وفلّ في الظل، ومسك العنبريت الناعم في القاع.",
     flaconParams: { silhouette: "ewer", aspect: 0.62, shoulder: 0.5, neck: 0.22, stopper: "finial", engraving: "lattice", ornament: "rose" },
-    variants: [v("100 ml", 920, "AST-RB-EDP-100", 9), v("50 ml", 610, "AST-RB-EDP-050", 16)],
+    variants: [v("100 ml", 920, "AST-RB-EDP-100", 9), v("50 ml", 610, "AST-RB-EDP-050", 16), sample("2 ml", 55, "AST-RB-EDP-S02", 60)],
     notes: [
       { noteId: "note-bergamot", tier: "TOP", weight: 2 },
       { noteId: "note-neroli", tier: "TOP", weight: 2 },
@@ -246,7 +251,7 @@ export const fragrances: SeedFragrance[] = [
     storyAr:
       "يتفتح الفلّ بعد الغروب، ويُجمع حينها على ضوء السراج. هنا يُقطّر في الصندل مع مسك الروم: وتر واحد آسر، البستان في الساعة التي يسودّ فيها الماء.",
     flaconParams: { silhouette: "vial", aspect: 0.46, shoulder: 0.85, neck: 0.2, stopper: "faceted", engraving: "vine", ornament: "jasmine" },
-    variants: [v("12 ml", 560, "AST-NJ-AT-012", 7), v("3 ml", 175, "AST-NJ-AT-003", 25)],
+    variants: [v("12 ml", 560, "AST-NJ-AT-012", 7), v("3 ml", 175, "AST-NJ-AT-003", 25), sample("2 ml", 125, "AST-NJ-AT-S02", 60)],
     notes: [
       { noteId: "note-jasmine", tier: "CHORD", weight: 3 },
       { noteId: "note-tuberose", tier: "CHORD", weight: 2 },
@@ -269,7 +274,7 @@ export const fragrances: SeedFragrance[] = [
     storyAr:
       "بخور الورد كما يُحرق لاستقبال الضيوف: رقائق عود وصندل منقوعة بالورد الطائفي ومخبوزة في قدور فخار تحت الشمس. يصعد الدخان ورديًا في البداية، ثم دافئًا خشبيًا.",
     flaconParams: { silhouette: "jar", aspect: 1.1, shoulder: 0.7, neck: 0.04, stopper: "lid", engraving: "lattice", ornament: "rose" },
-    variants: [v("60 g", 260, "AST-TR-BK-060", 22), v("120 g", 460, "AST-TR-BK-120", 4)],
+    variants: [v("60 g", 260, "AST-TR-BK-060", 22), v("120 g", 460, "AST-TR-BK-120", 4), sample("6 g", 38, "AST-TR-BK-S06", 40)],
     notes: [
       { noteId: "note-taif-rose", tier: "CHORD", weight: 3 },
       { noteId: "note-agarwood", tier: "CHORD", weight: 2 },
@@ -294,7 +299,7 @@ export const fragrances: SeedFragrance[] = [
     storyAr:
       "تُرصّ تسع جمرات تحت المبخرة قبل أن يوضع العود. وعند التاسعة يكون المجلس قد سكت. يفتتحه الزعفران أحمر معدنيًا، ويليّن الورد الطائفي وسطه، ثم يحلّ العود راتنجيًا حيوانيًا، ويبقى على الصوف حتى الصباح.",
     flaconParams: { silhouette: "flask", aspect: 0.72, shoulder: 0.35, neck: 0.12, stopper: "faceted", engraving: "kufic-band", ornament: "agarwood" },
-    variants: [v("100 ml", 1890, "AST-NE-EX-100", 3), v("50 ml", 1150, "AST-NE-EX-050", 14)],
+    variants: [v("100 ml", 1890, "AST-NE-EX-100", 3), v("50 ml", 1150, "AST-NE-EX-050", 14), sample("2 ml", 95, "AST-NE-EX-S02", 60)],
     notes: [
       { noteId: "note-saffron", tier: "TOP", weight: 3 },
       { noteId: "note-pink-pepper", tier: "TOP", weight: 1 },
@@ -319,7 +324,7 @@ export const fragrances: SeedFragrance[] = [
     storyAr:
       "تُقطَّر العطور الزيتية في زيت الصندل لا في الكحول، فلا شيء يتطاير أولًا ولا شيء يبقى وحيدًا في الآخر. هذا العطر وتر واحد ممدود: خيوط زعفران نُقعت حتى صار الزيت بلون الآجرّ، وتحتها قليل من العود، والورد على الأطراف. يوضع على المعصم بالعود الزجاجي، ويدوم النهار كله.",
     flaconParams: { silhouette: "vial", aspect: 0.42, shoulder: 0.8, neck: 0.22, stopper: "rod", engraving: "vine", ornament: "saffron-crocus" },
-    variants: [v("12 ml", 680, "AST-ST-AT-012", 9), v("3 ml", 195, "AST-ST-AT-003", 0)],
+    variants: [v("12 ml", 680, "AST-ST-AT-012", 9), v("3 ml", 195, "AST-ST-AT-003", 0), sample("2 ml", 140, "AST-ST-AT-S02", 60)],
     notes: [
       { noteId: "note-saffron", tier: "CHORD", weight: 3 },
       { noteId: "note-sandalwood", tier: "CHORD", weight: 3 },
@@ -343,7 +348,7 @@ export const fragrances: SeedFragrance[] = [
     storyAr:
       "الجمر المغطى بالرماد آخر الليل يبقى متوهجًا حتى الصباح. هذا بخور تلك الساعة: عود داكن منقوع باللادن مع خيط من الزعفران، يُحرق ببطء فيبقى الدخان منخفضًا ثقيلًا.",
     flaconParams: { silhouette: "jar", aspect: 0.95, shoulder: 0.2, neck: 0.04, stopper: "lid", engraving: "kufic-band", ornament: "agarwood" },
-    variants: [v("60 g", 380, "AST-BC-BK-060", 10), v("120 g", 690, "AST-BC-BK-120", 2)],
+    variants: [v("60 g", 380, "AST-BC-BK-060", 10), v("120 g", 690, "AST-BC-BK-120", 2), sample("6 g", 55, "AST-BC-BK-S06", 40)],
     notes: [
       { noteId: "note-agarwood", tier: "CHORD", weight: 3 },
       { noteId: "note-labdanum", tier: "CHORD", weight: 2 },
@@ -368,7 +373,7 @@ export const fragrances: SeedFragrance[] = [
     storyAr:
       "سرج عبر الرمل ذهابًا وإيابًا. هيل من دلّة القهوة في البداية، ثم جذر السعد الترابي المدخّن، وأخيرًا قطران البتولا والأرز: جلد دُهن وجُفّف في الشمس ثم دُهن من جديد.",
     flaconParams: { silhouette: "flask", aspect: 0.82, shoulder: 0.1, neck: 0.08, stopper: "dome", engraving: "kufic-band", ornament: "birch" },
-    variants: [v("100 ml", 1620, "AST-LR-EX-100", 5), v("50 ml", 1040, "AST-LR-EX-050", 13)],
+    variants: [v("100 ml", 1620, "AST-LR-EX-100", 5), v("50 ml", 1040, "AST-LR-EX-050", 13), sample("2 ml", 85, "AST-LR-EX-S02", 60)],
     notes: [
       { noteId: "note-cardamom", tier: "TOP", weight: 3 },
       { noteId: "note-pink-pepper", tier: "TOP", weight: 1 },
@@ -393,7 +398,7 @@ export const fragrances: SeedFragrance[] = [
     storyAr:
       "تُنسج جذور نجيل الهند ستائر تُعلّق مبلّلة على الأبواب لتبريد الهواء. هذا العطر هو ذلك الظل عند البئر: نجيل هند أخضر رطب ترابي فوق الصندل، مع نفحة من الهيل.",
     flaconParams: { silhouette: "vial", aspect: 0.5, shoulder: 0.5, neck: 0.18, stopper: "finial", engraving: "none", ornament: "vetiver" },
-    variants: [v("12 ml", 420, "AST-WS-AT-012", 15), v("3 ml", 135, "AST-WS-AT-003", 28)],
+    variants: [v("12 ml", 420, "AST-WS-AT-012", 15), v("3 ml", 135, "AST-WS-AT-003", 28), sample("2 ml", 95, "AST-WS-AT-S02", 60)],
     notes: [
       { noteId: "note-vetiver", tier: "CHORD", weight: 3 },
       { noteId: "note-sandalwood", tier: "CHORD", weight: 2 },
@@ -416,12 +421,206 @@ export const fragrances: SeedFragrance[] = [
     storyAr:
       "نار الفناء بعد إغلاق الأبواب. رقائق صندل وسعد منقوعة باللادن، مع قليل من العود للعمق. تُحرق على جمرة واحدة فتعطّر المكان وثياب كل من فيه.",
     flaconParams: { silhouette: "jar", aspect: 1.0, shoulder: 0.6, neck: 0.04, stopper: "lid", engraving: "vine", ornament: "cyperus" },
-    variants: [v("60 g", 220, "AST-CF-BK-060", 24), v("120 g", 390, "AST-CF-BK-120", 8)],
+    variants: [v("60 g", 220, "AST-CF-BK-060", 24), v("120 g", 390, "AST-CF-BK-120", 8), sample("6 g", 32, "AST-CF-BK-S06", 40)],
     notes: [
       { noteId: "note-sandalwood", tier: "CHORD", weight: 3 },
       { noteId: "note-labdanum", tier: "CHORD", weight: 2 },
       { noteId: "note-cypriol", tier: "CHORD", weight: 2 },
       { noteId: "note-agarwood", tier: "CHORD", weight: 1 },
     ],
+  },
+  // The oud house's core: dehn al oud (pure oud oil), oud wood and burners.
+  // Each oil and wood sits in the realm that matches its character.
+  {
+    slug: "cambodian-dehn-al-oud",
+    nameEn: "Cambodian Dehn al Oud",
+    nameAr: "دهن عود كمبودي",
+    realmSlug: "ember-kiln",
+    family: "WOODY",
+    subfamily: "oud",
+    form: "OUD_OIL",
+    structure: "CHORD",
+    intensity: 4,
+    wear: "NIGHT",
+    origin: "Cambodia",
+    storyEn:
+      "Pure oil distilled from cultivated Cambodian agarwood: sweet and leathery, with a dried-fruit warmth that opens over an hour on the skin. One drop from the stick in the cap is enough for an evening.",
+    storyAr:
+      "زيت خالص مقطّر من خشب عود كمبودي مستزرع: حلو وجلدي، بدفء الفاكهة المجففة الذي يتفتح على الجلد خلال ساعة. قطرة واحدة من العود الصغير في الغطاء تكفي لأمسية كاملة.",
+    flaconParams: { silhouette: "vial", aspect: 0.36, shoulder: 0.7, neck: 0.26, stopper: "rod", engraving: "kufic-band", ornament: "agarwood" },
+    variants: [
+      v("12 ml", 2400, "AST-CO-OO-012", 4),
+      v("6 ml", 1250, "AST-CO-OO-006", 8),
+      v("3 ml", 650, "AST-CO-OO-003", 14),
+      sample("2 ml", 440, "AST-CO-OO-S02", 30),
+    ],
+    notes: [
+      { noteId: "note-agarwood", tier: "CHORD", weight: 3 },
+      { noteId: "note-labdanum", tier: "CHORD", weight: 2 },
+      { noteId: "note-sandalwood", tier: "CHORD", weight: 1 },
+    ],
+  },
+  {
+    slug: "assam-dehn-al-oud",
+    nameEn: "Assam Dehn al Oud",
+    nameAr: "دهن عود آسامي",
+    realmSlug: "caravanserai",
+    family: "WOODY",
+    subfamily: "oud",
+    form: "OUD_OIL",
+    structure: "CHORD",
+    intensity: 5,
+    wear: "NIGHT",
+    origin: "Assam, India",
+    storyEn:
+      "Sharp, dry and smoky: the farmyard edge of Indian oud, with a tarry smoke beneath it that the Gulf has prized for centuries. For those who already love oud.",
+    storyAr:
+      "حادّ وجاف ومدخّن: الحافة الريفية للعود الهندي، وتحتها دخان قطراني قدّره الخليج قرونًا. لمن يحب العود أصلًا.",
+    flaconParams: { silhouette: "vial", aspect: 0.34, shoulder: 0.3, neck: 0.3, stopper: "rod", engraving: "lattice", ornament: "agarwood" },
+    variants: [
+      v("12 ml", 1750, "AST-AO-OO-012", 5),
+      v("6 ml", 920, "AST-AO-OO-006", 9),
+      v("3 ml", 480, "AST-AO-OO-003", 16),
+      sample("2 ml", 330, "AST-AO-OO-S02", 30),
+    ],
+    notes: [
+      { noteId: "note-agarwood", tier: "CHORD", weight: 3 },
+      { noteId: "note-birch", tier: "CHORD", weight: 2 },
+      { noteId: "note-cypriol", tier: "CHORD", weight: 2 },
+    ],
+  },
+  {
+    slug: "vietnamese-dehn-al-oud",
+    nameEn: "Vietnamese Dehn al Oud",
+    nameAr: "دهن عود فيتنامي",
+    realmSlug: "frost-cloister",
+    family: "WOODY",
+    subfamily: "oud",
+    form: "OUD_OIL",
+    structure: "CHORD",
+    intensity: 3,
+    wear: "BOTH",
+    origin: "Vietnam",
+    storyEn:
+      "Earthy and musky, and softer than the other two: damp forest floor, a little sweetness, and a clean finish that sits close to the skin. A first dehn al oud, or an everyday one.",
+    storyAr:
+      "ترابي ومسكي وألطف من الاثنين الآخرين: أرض غابة ندية، وشيء من الحلاوة، وختام نظيف يبقى قريبًا من الجلد. دهن عود أول، أو دهن لكل يوم.",
+    flaconParams: { silhouette: "vial", aspect: 0.38, shoulder: 0.85, neck: 0.2, stopper: "rod", engraving: "vine", ornament: "agarwood" },
+    variants: [
+      v("12 ml", 1450, "AST-VO-OO-012", 6),
+      v("6 ml", 750, "AST-VO-OO-006", 10),
+      v("3 ml", 390, "AST-VO-OO-003", 18),
+      sample("2 ml", 270, "AST-VO-OO-S02", 30),
+    ],
+    notes: [
+      { noteId: "note-agarwood", tier: "CHORD", weight: 3 },
+      { noteId: "note-vetiver", tier: "CHORD", weight: 2 },
+      { noteId: "note-ambrette", tier: "CHORD", weight: 1 },
+    ],
+  },
+  {
+    slug: "cambodian-oud-wood",
+    nameEn: "Cambodian Oud Wood",
+    nameAr: "خشب عود كمبودي",
+    realmSlug: "ember-kiln",
+    family: "WOODY",
+    subfamily: "oud",
+    form: "OUD_WOOD",
+    structure: "CHORD",
+    intensity: 4,
+    wear: "BOTH",
+    origin: "Cambodia",
+    storyEn:
+      "Resin-dark chips of cultivated Cambodian agarwood. On charcoal or an electric burner they give a sweet, honeyed smoke that settles into clothes and the majlis.",
+    storyAr:
+      "قطع داكنة مشبعة بالراتنج من خشب عود كمبودي مستزرع. على الفحم أو المبخرة الكهربائية تعطي دخانًا حلوًا كالعسل يستقر في الثياب وفي المجلس.",
+    flaconParams: { kind: "chest", ornament: "agarwood" },
+    variants: [v("24 g", 2100, "AST-CW-OW-024", 4), v("12 g", 1100, "AST-CW-OW-012", 9), sample("6 g", 560, "AST-CW-OW-S06", 20)],
+    notes: [
+      { noteId: "note-agarwood", tier: "CHORD", weight: 3 },
+      { noteId: "note-labdanum", tier: "CHORD", weight: 2 },
+    ],
+  },
+  {
+    slug: "assam-oud-wood",
+    nameEn: "Assam Oud Wood",
+    nameAr: "خشب عود آسامي",
+    realmSlug: "caravanserai",
+    family: "WOODY",
+    subfamily: "oud",
+    form: "OUD_WOOD",
+    structure: "CHORD",
+    intensity: 5,
+    wear: "BOTH",
+    origin: "Assam, India",
+    storyEn:
+      "Hard, heavy chips of Assam agarwood that burn slowly to a dry, smoky, faintly animal smoke: the scent of a Gulf house on a feast day.",
+    storyAr: "قطع صلبة ثقيلة من عود آسام تحترق ببطء فتعطي دخانًا جافًا مدخّنًا فيه شيء حيواني خفيف: رائحة بيت خليجي في يوم عيد.",
+    flaconParams: { kind: "chest", ornament: "agarwood" },
+    variants: [v("24 g", 1250, "AST-AW-OW-024", 6), v("12 g", 650, "AST-AW-OW-012", 12), sample("6 g", 340, "AST-AW-OW-S06", 20)],
+    notes: [
+      { noteId: "note-agarwood", tier: "CHORD", weight: 3 },
+      { noteId: "note-birch", tier: "CHORD", weight: 2 },
+    ],
+  },
+  {
+    slug: "vietnamese-oud-wood",
+    nameEn: "Vietnamese Oud Wood",
+    nameAr: "خشب عود فيتنامي",
+    realmSlug: "frost-cloister",
+    family: "WOODY",
+    subfamily: "oud",
+    form: "OUD_WOOD",
+    structure: "CHORD",
+    intensity: 3,
+    wear: "BOTH",
+    origin: "Vietnam",
+    storyEn:
+      "Lighter chips of Vietnamese agarwood with an earthy, gently sweet smoke. A good wood to learn on: forgiving on charcoal, and clean on an electric burner.",
+    storyAr: "قطع أخف من عود فيتنامي بدخان ترابي حلو برفق. خشب مناسب للتعلّم: متسامح على الفحم، ونظيف على المبخرة الكهربائية.",
+    flaconParams: { kind: "chest", ornament: "agarwood" },
+    variants: [v("24 g", 720, "AST-VW-OW-024", 8), v("12 g", 380, "AST-VW-OW-012", 15), sample("6 g", 200, "AST-VW-OW-S06", 20)],
+    notes: [
+      { noteId: "note-agarwood", tier: "CHORD", weight: 3 },
+      { noteId: "note-vetiver", tier: "CHORD", weight: 1 },
+    ],
+  },
+  {
+    slug: "carved-brass-mabkhara",
+    nameEn: "Carved Brass Mabkhara",
+    nameAr: "مبخرة نحاسية منقوشة",
+    realmSlug: "ember-kiln",
+    family: null,
+    subfamily: "charcoal-burner",
+    form: "MABKHARA",
+    structure: null,
+    intensity: null,
+    wear: null,
+    storyEn:
+      "A brass burner on a stepped foot, its bowl and base carved by hand with a lattice. Light a charcoal disc, let it grey over, then set a chip of oud or a piece of bakhoor on it.",
+    storyAr:
+      "مبخرة نحاسية على قاعدة متدرّجة، نُقش وعاؤها وقاعدتها يدويًا بزخرفة شبكية. أشعل قرص فحم، واتركه حتى يكسوه الرماد، ثم ضع عليه قطعة عود أو بخور.",
+    flaconParams: { kind: "mabkhara", heat: "charcoal", ornament: "agarwood" },
+    variants: [v("each", 420, "AST-BM-MB-001", 9)],
+    notes: [],
+  },
+  {
+    slug: "electric-mabkhara",
+    nameEn: "Electric Mabkhara",
+    nameAr: "مبخرة كهربائية",
+    realmSlug: "still-water-garden",
+    family: null,
+    subfamily: "electric-burner",
+    form: "MABKHARA",
+    structure: null,
+    intensity: null,
+    wear: null,
+    storyEn:
+      "A brass-clad electric burner with a heating plate and a dial: no charcoal, no ash and a gentler smoke. Made for apartments and offices, and for anyone new to burning oud.",
+    storyAr:
+      "مبخرة كهربائية مكسوّة بالنحاس، بصفيحة تسخين ومقبض للحرارة: لا فحم ولا رماد، ودخان ألطف. صُنعت للشقق والمكاتب، ولكل من يبدأ مع تبخير العود.",
+    flaconParams: { kind: "mabkhara", heat: "electric", ornament: "boswellia" },
+    variants: [v("each", 260, "AST-EM-MB-001", 12)],
+    notes: [],
   },
 ];

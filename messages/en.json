@@ -38,7 +38,8 @@
     "quantity": "Quantity",
     "addToCart": "Add to cart",
     "added": "Added to your cart",
-    "viewCart": "View cart"
+    "viewCart": "View cart",
+    "origin": "Origin"
   },
   "Family": {
     "FLORAL": "Floral",
@@ -50,7 +51,10 @@
     "EDP": "Eau de parfum",
     "EXTRAIT": "Extrait de parfum",
     "ATTAR": "Attar",
-    "BAKHOOR": "Bakhoor"
+    "BAKHOOR": "Bakhoor",
+    "OUD_OIL": "Dehn al oud",
+    "OUD_WOOD": "Oud wood",
+    "MABKHARA": "Mabkhara"
   },
   "Wear": {
     "DAY": "Day",
@@ -79,7 +83,9 @@
     "floral-oud": "Floral oud",
     "leather": "Leather",
     "green": "Green",
-    "woody-amber": "Woody amber"
+    "woody-amber": "Woody amber",
+    "charcoal-burner": "Charcoal burner",
+    "electric-burner": "Electric burner"
   },
   "Realm": {
     "fragrances": "The perfumes",
@@ -186,5 +192,10 @@
     "nav": "Footer",
     "fiction": "Asturlab is a fictional brand. Payments are in Stripe test mode and nothing ships.",
     "portfolio": "A portfolio project by <link>Nebiyu Gemedu</link>"
+  },
+  "Origin": {
+    "Cambodia": "Cambodia",
+    "Assam, India": "Assam, India",
+    "Vietnam": "Vietnam"
   }
 }

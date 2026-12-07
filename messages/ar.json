@@ -39,7 +39,8 @@
     "quantity": "الكمية",
     "addToCart": "أضف إلى السلة",
     "added": "أُضيف إلى سلتك",
-    "viewCart": "اعرض السلة"
+    "viewCart": "اعرض السلة",
+    "origin": "المنشأ"
   },
   "Family": {
     "FLORAL": "زهري",
@@ -51,7 +52,10 @@
     "EDP": "أو دو بارفان",
     "EXTRAIT": "خلاصة عطر",
     "ATTAR": "عطر زيتي",
-    "BAKHOOR": "بخور"
+    "BAKHOOR": "بخور",
+    "OUD_OIL": "دهن عود",
+    "OUD_WOOD": "خشب عود",
+    "MABKHARA": "مبخرة"
   },
   "Wear": {
     "DAY": "نهاري",
@@ -80,7 +84,9 @@
     "floral-oud": "عود زهري",
     "leather": "جلدي",
     "green": "أخضر",
-    "woody-amber": "عنبر خشبي"
+    "woody-amber": "عنبر خشبي",
+    "charcoal-burner": "مبخرة فحم",
+    "electric-burner": "مبخرة كهربائية"
   },
   "Realm": {
     "fragrances": "العطور",
@@ -187,5 +193,10 @@
     "nav": "تذييل الصفحة",
     "fiction": "أسطرلاب علامة تجارية خيالية. الدفع في وضع الاختبار لدى Stripe، ولا يُشحن أي شيء.",
     "portfolio": "مشروع ضمن معرض أعمال <link>Nebiyu Gemedu</link>"
+  },
+  "Origin": {
+    "Cambodia": "كمبوديا",
+    "Assam, India": "آسام، الهند",
+    "Vietnam": "فيتنام"
   }
 }

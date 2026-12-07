@@ -17,3 +17,16 @@ describe("variant labels", () => {
     expect(formatVariantLabel("60 g", "ar")).toMatch(/غ$/);
   });
 });
+
+describe("burners", () => {
+  it("have one unsized variant, labelled each", () => {
+    expect(parseVariantLabel("each")).toEqual({ amount: 1, unit: "each" });
+    expect(formatVariantLabel("each", "en")).toBe("Single piece");
+    expect(formatVariantLabel("each", "ar")).not.toMatch(/[A-Za-z]/);
+  });
+
+  it("still rejects imperial and traditional units", () => {
+    expect(() => parseVariantLabel("1 tola")).toThrow();
+    expect(() => parseVariantLabel("0.5 oz")).toThrow();
+  });
+});
