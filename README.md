@@ -1,6 +1,6 @@
 # Asturlab
 
-Bilingual (English and Arabic) storefront for a fictional Dubai oud and perfume house. Next.js 16, Prisma on Neon, Stripe test mode, deployed on Netlify.
+Bilingual (English and Arabic) storefront for a fictional Dubai oud and perfume house. Next.js 16, Prisma on Neon, Stripe test mode, deployed on Vercel (Netlify also works).
 
 ## Local setup
 
@@ -17,13 +17,27 @@ npm run dev
 | Script | What it does |
 | --- | --- |
 | `npm run build` | content check, Prisma client, Next build |
-| `npm run build:netlify` | as above, plus `migrate deploy` and seed against the production database |
-| `npm test` | Vitest unit tests, plus order and webhook tests against the local database when `DATABASE_URL` is set |
+| `npm run vercel-build` | what Vercel runs: as above, plus `migrate deploy` and the seed on production builds only (`scripts/vercel-build.mjs`) |
+| `npm test` | Vitest unit tests, plus order and webhook tests when `TEST_DATABASE_URL` is set (see below) |
 | `npm run check:content` | fails on emoji or blocklisted terms in `src/`, `prisma/` and `messages/` |
+
+### Database tests
+
+The order and webhook tests write fragrances, orders and stock, so they run only against a database named for them, never the app's:
+
+```bash
+TEST_DATABASE_URL="postgresql://...your Neon development branch..." npm test
+```
+
+They read `TEST_DATABASE_URL` from the shell only: no `.env` file is loaded for tests, and they never fall back to `DATABASE_URL`. Without it they are skipped. If it names the same database as `DATABASE_URL` (the same string, or the same host and database through the pooler or not), they fail before connecting. The webhook route's database client is replaced with the test client, so it cannot reach `DATABASE_URL` either. Apply the schema to the test branch first (`DIRECT_URL=<its direct string> npx prisma migrate deploy`).
 
 ## Deploying
 
-Vercel and Netlify both run `npm run build:deploy` (Vercel through the `vercel-build` script, Netlify through `netlify.toml`): the content check, the Prisma client, `prisma migrate deploy`, the idempotent seed, then `next build`. The build prerenders the catalogue from the database, so `DATABASE_URL` must be set for the build as well as at runtime.
+Vercel runs `npm run vercel-build` (`scripts/vercel-build.mjs`). Every build runs the content check, the Prisma client and `next build`. Only production builds (`VERCEL_ENV=production`) also run `prisma migrate deploy` and the idempotent seed; preview and development builds skip both and log one line saying so, because they share the production connection string and must not change its schema or data.
+
+Netlify runs the same steps from `netlify.toml`, with the same guard on Netlify's `CONTEXT` variable: only the `production` context migrates and seeds.
+
+The build prerenders the catalogue from the database, so `DATABASE_URL` must be set for the build as well as at runtime, in every environment that builds. A preview therefore reads the production catalogue. A migration reaches the database only when it ships to production, so a preview of a schema change builds against the old schema.
 
 Environment variables:
 
@@ -74,4 +88,4 @@ Only test-mode keys are accepted.
 
 ## Arabic copy
 
-Every Arabic string is a draft awaiting native-speaker review. See the `_review` note in `messages/ar.json`; the same applies to `nameAr` and `storyAr` in `prisma/seed-data.ts`.
+Every Arabic string is a draft awaiting native-speaker review. See the `_review` note in `messages/ar.json`; the same applies to `nameAr` and `storyAr` in `prisma/seed-data.ts`, and to the engraved band text (`src/components/astrolabe/inscription.ts`): أسطرلاب and the four realms' `nameAr`, set in Reem Kufi on the SVG and 3D astrolabes, the stage plate and the rim.

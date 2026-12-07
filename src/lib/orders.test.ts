@@ -1,13 +1,47 @@
-// Integration tests: these run against the DATABASE_URL in .env.local and are
-// skipped when it is not set. Stripe is replaced by an in-memory stand-in.
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+// Integration tests. They write fragrances, orders and stock, so they run only
+// against a database named for them in TEST_DATABASE_URL (a Neon development
+// branch, say), set in the shell: no .env file is read for them and they never
+// fall back to DATABASE_URL. Without TEST_DATABASE_URL they are skipped. Stripe
+// is replaced by an in-memory stand-in.
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import Stripe from "stripe";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
 import { createCheckout, markCancelled, markPaid } from "./orders";
 
-const url = process.env.DATABASE_URL;
+const url = process.env.TEST_DATABASE_URL;
+assertNotAppDatabase(url, process.env.DATABASE_URL);
+
+/** Fails at once, before any connection, if the test database is the app's own. */
+function assertNotAppDatabase(test: string | undefined, app: string | undefined) {
+  if (!test || !app) return;
+  const where = (u: string) => {
+    try {
+      const x = new URL(u);
+      return `${x.hostname.replace("-pooler", "")}/${x.pathname.replace(/^\//, "")}`;
+    } catch {
+      return u;
+    }
+  };
+  // the same string, or the same host and database through the pooler or not
+  if (test === app || where(test) === where(app)) {
+    throw new Error("TEST_DATABASE_URL points at the same database as DATABASE_URL; refusing to run the order tests against it.");
+  }
+}
+
 const db = url ? new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) }) : (null as unknown as PrismaClient);
+
+// The webhook route reaches the database through @/lib/db, which connects with
+// DATABASE_URL. Hand it this test client instead, so the route test can never
+// touch the app's database either.
+const testDb = vi.hoisted(() => ({ current: null as unknown }));
+vi.mock("@/lib/db", () => ({
+  get db() {
+    if (!testDb.current) throw new Error("@/lib/db used without TEST_DATABASE_URL");
+    return testDb.current;
+  },
+}));
+testDb.current = url ? db : null;
 
 const SLUG = "test-only-fragrance";
 let variantA = "";

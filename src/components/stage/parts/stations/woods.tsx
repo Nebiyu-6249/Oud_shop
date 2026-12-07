@@ -7,18 +7,41 @@ import { driveAngle, structureState } from "@/lib/choreography";
 import { pitchRadius, rootRadius, toothOutline } from "@/lib/gears";
 import { smoother, span, stage } from "@/lib/sequence";
 import { stageStore } from "@/lib/stage-store";
-import { WOODS } from "../../stations";
+import { duneHeights, SLAT_W, slatX, WOODS } from "../../stations";
+import { rand } from "../../engrave";
 import { brassOnce, glass, leather, wood } from "../materials";
 import { Pin, StationFrame } from "./frame";
 
 const SLAT_H = 1.3;
 const { centreX: CX, span: SPAN, lift: L } = WOODS;
 
-/** Dune profiles for the back and front rows of slats. */
-const dune = (row: number, x: number) =>
-  row === 0
-    ? 0.34 + 0.5 * Math.exp(-(((x - 0.15) / 0.55) ** 2)) + 0.08 * Math.sin(5 * x)
-    : 0.16 + 0.3 * Math.exp(-(((x + 0.55) / 0.45) ** 2)) + 0.05 * Math.sin(7 * x + 1);
+/** Sand-toned wood for the slats. */
+const SAND = "#b8925f";
+
+/**
+ * The slats' wood. Each slat is sheared so its top follows the dune's local
+ * slope (its sides stay upright), and three.js's instancing normal transform
+ * does not handle shear, so this material uses the inverse transpose of the
+ * instance matrix instead: the bevelled tops then light as slopes, not flats.
+ */
+function slatMaterial() {
+  const m = wood(SAND).clone();
+  // the grain runs up each slat, along its length
+  for (const key of ["map", "bumpMap"] as const) {
+    const t = m[key]!.clone();
+    t.center.set(0.5, 0.5);
+    t.rotation = Math.PI / 2;
+    m[key] = t;
+  }
+  // the instancing block's two lines: divide by the squared column lengths, then multiply by im
+  const naive = /transformedNormal \/= vec3\( dot\( im\[ 0 \][^;]*;\s*transformedNormal = im \* transformedNormal;/;
+  const chunk = THREE.ShaderChunk.defaultnormal_vertex.replace(naive, "transformedNormal = transpose( inverse( im ) ) * transformedNormal;");
+  m.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace("#include <defaultnormal_vertex>", chunk);
+  };
+  m.customProgramCacheKey = () => "slat-shear";
+  return m;
+}
 
 // the lift: a pinion rides up a fixed rack; its turn is height over pitch radius
 const PINION = { teeth: 14, module: 0.03 };
@@ -70,14 +93,18 @@ export function Woods() {
     });
     const rackTooth = new THREE.BoxGeometry(PINION.module * 2.2, PINION.module * 1.2, 0.04);
     return {
-      slat: new THREE.BoxGeometry(0.055, SLAT_H, 0.28),
+      slat: new THREE.BoxGeometry(SLAT_W, SLAT_H, 0.28),
+      cam: new THREE.CylinderGeometry(0.07, 0.07, 0.03, 10),
       pinionTooth,
       pinionBody: new THREE.CylinderGeometry(rootRadius(PINION), rootRadius(PINION), 0.04, 24),
       rackTooth,
       ...flaconGeometry(),
     };
   }, []);
-  const mats = useMemo(() => ({ wood: wood("#7a5232"), brass: brassOnce("#a9844b"), dark: brassOnce("#6e5130") }), []);
+  const mats = useMemo(() => ({ slat: slatMaterial(), brass: brassOnce("#a9844b"), dark: brassOnce("#6e5130") }), []);
+  // the dunes are fixed: each slat's height and the slope its top is bevelled to
+  const dunes = useMemo(() => rows.map((_, ri) => duneHeights(ri)), [rows]);
+  const camRows = useRef<(THREE.InstancedMesh | null)[]>([]);
 
   const pinionTeeth = useRef<THREE.InstancedMesh>(null);
   const rackTeeth = useRef<THREE.InstancedMesh>(null);
@@ -85,16 +112,25 @@ export function Woods() {
   const rackPitch = Math.PI * PINION.module;
   useLayoutEffect(() => {
     const m = new THREE.Matrix4();
+    // packed edge to edge, each slat still reads as its own board: a slightly different cut of the wood
+    const r = rand(71);
+    const c = new THREE.Color();
+    for (let k = 0; k < total; k++) slats.current!.setColorAt(k, c.setScalar(0.82 + r() * 0.3));
+    slats.current!.instanceColor!.needsUpdate = true;
+    // a cam under every slat, on its row's shaft
+    const turn = new THREE.Matrix4().makeRotationZ(Math.PI / 2);
+    camRows.current.forEach((cams, ri) => {
+      if (!cams) return;
+      for (let j = 0; j < rows[ri].n; j++) cams.setMatrixAt(j, m.makeTranslation(slatX(j), 0.04, 0).multiply(turn));
+      cams.instanceMatrix.needsUpdate = true;
+    });
     for (let k = 0; k < PINION.teeth; k++) pinionTeeth.current!.setMatrixAt(k, m.makeRotationZ((k / PINION.teeth) * Math.PI * 2));
     pinionTeeth.current!.instanceMatrix.needsUpdate = true;
     for (let k = 0; k < RACK_N; k++) rackTeeth.current!.setMatrixAt(k, m.makeTranslation(0, -0.9 + k * rackPitch, 0));
     rackTeeth.current!.instanceMatrix.needsUpdate = true;
-  }, [rackPitch]);
+  }, [rackPitch, rows, total]);
 
   const m = useMemo(() => new THREE.Matrix4(), []);
-  const v = useMemo(() => new THREE.Vector3(), []);
-  const q = useMemo(() => new THREE.Quaternion(), []);
-  const one = useMemo(() => new THREE.Vector3(1, 1, 1), []);
 
   useFrame(() => {
     const p = stageStore.getState().progress;
@@ -103,12 +139,12 @@ export function Woods() {
     let k = 0;
     rows.forEach((row, ri) => {
       for (let i = 0; i < row.n; i++) {
-        const x = CX - SPAN / 2 + (SPAN * i) / (row.n - 1);
+        const { h, slope } = dunes[ri][i];
         // a wave across the row, back row leading
         const rise = smoother(stage(slide, i, row.n, 0.8));
-        const top = -0.02 + (dune(ri, x - CX) + 0.02) * rise * (ri === 0 ? 1 : 0.999);
-        v.set(x, top - SLAT_H / 2, row.z);
-        m.compose(v, q, one);
+        const top = -0.02 + (h + 0.02) * rise * (ri === 0 ? 1 : 0.999);
+        // shear the slat so its top runs along the dune's slope about its centre; the sides stay upright
+        m.makeShear(slope, 0, 0, 0, 0, 0).setPosition(CX + slatX(i), top - SLAT_H / 2, row.z);
         slats.current!.setMatrixAt(k++, m);
       }
     });
@@ -123,18 +159,15 @@ export function Woods() {
 
   return (
     <StationFrame id="woods">
-      <instancedMesh ref={slats} args={[geo.slat, mats.wood, total]} castShadow receiveShadow />
+      {/* the slats, packed edge to edge, their tops bevelled to the dune */}
+      <instancedMesh ref={slats} args={[geo.slat, mats.slat, total]} castShadow receiveShadow />
       {/* a camshaft under each row, glimpsed through the slots */}
       {rows.map((row, i) => (
         <group key={i} ref={(el) => void (cams.current[i] = el)} position={[CX, -0.75, row.z]}>
           <mesh rotation-z={Math.PI / 2} material={mats.brass}>
             <cylinderGeometry args={[0.025, 0.025, SPAN + 0.2, 8]} />
           </mesh>
-          {Array.from({ length: row.n }, (_, j) => (
-            <mesh key={j} position={[-SPAN / 2 + (SPAN * j) / (row.n - 1), 0.04, 0]} rotation-z={Math.PI / 2} material={mats.brass}>
-              <cylinderGeometry args={[0.07, 0.07, 0.03, 10]} />
-            </mesh>
-          ))}
+          <instancedMesh ref={(el) => void (camRows.current[i] = el)} args={[geo.cam, mats.brass, row.n]} />
         </group>
       ))}
 

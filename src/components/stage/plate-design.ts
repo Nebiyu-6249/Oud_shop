@@ -3,7 +3,8 @@
 
 import { type P, type Stroke, arc, circle, line, polar, smooth } from "@/components/flacon/kit";
 import { botanical } from "@/components/flacon/botanicals";
-import { kuficBand, star8 } from "@/components/astrolabe/geometry";
+import { type EngravedText, star8 } from "@/components/astrolabe/geometry";
+import { arcWords, layoutBand, type Measure, STAR } from "@/components/astrolabe/inscription";
 import { PLATE_R, STATIONS, type StationId } from "@/lib/choreography";
 
 /** Plate angles run from +x toward +z, which in drawing units is y down: the same sense. */
@@ -65,8 +66,7 @@ export function plateEngraving(): PlacedStroke[] {
     const long = a % 10 === 0;
     s.push({ d: line(at(a, R - 1.05), at(a, long ? R - 0.45 : R - 0.8)), fine: !long });
   }
-  // a Kufic band within the scale
-  s.push(...kuficBand(R - 2.05, R - 1.3, 0, 359, 3.2));
+  // the inscription band runs between this ring and the scale (see plateInscription)
   s.push({ d: circle([0, 0], R - 2.15) });
   // almucantars: eccentric circles climbing toward the zenith, as on a real plate
   for (let k = 0; k < 7; k++) s.push({ d: circle([0, -k * 0.42], 7.4 - k * 0.95), fine: k % 2 === 1 });
@@ -89,4 +89,32 @@ export function plateEngraving(): PlacedStroke[] {
     s.push({ d: smooth([...o, o[0]]) });
   }
   return s;
+}
+
+/** The inscription band inside the scale: the radius its letters centre on, and their size. */
+export const PLATE_BAND = { r: PLATE_R - 1.6, size: 0.5 };
+
+/**
+ * The plate's inscription: the phrases repeated round the band as often as
+ * they fit with room to breathe, starting at the throne and reading right to
+ * left (anticlockwise), a star between each. Laid out from measured widths,
+ * so it runs once the font has loaded.
+ */
+export function plateInscription(phrases: string[], measure: Measure): { texts: EngravedText[]; strokes: PlacedStroke[] } {
+  const { r, size } = PLATE_BAND;
+  const deg = 180 / (Math.PI * r);
+  const once = phrases.reduce((w, p) => w + measure(p, size), 0) + phrases.length * STAR.width * size;
+  const repeats = Math.max(1, Math.floor((2 * Math.PI * r) / (once * 1.15)));
+  const all = Array.from({ length: repeats }, () => phrases).flat();
+  const band = layoutBand(all, (p) => measure(p, size) * deg, -90, 270, STAR.width * size * deg, true);
+  // on a ring the seam's two stars are one
+  const stars = band.stars.filter((a) => a !== -90);
+  return {
+    texts: arcWords(band.slots, r, size, measure),
+    // drawn small at the origin and placed by transform: the kit rounds coordinates past 4 units to 0.1
+    strokes: stars.map((a) => {
+      const [x, y] = at(a, r);
+      return { d: star8([0, 0], 1), tf: [x, y, STAR.radius * size] as [number, number, number] };
+    }),
+  };
 }

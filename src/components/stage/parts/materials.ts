@@ -30,9 +30,32 @@ const once = <T extends THREE.Material>(key: string, make: () => T): T => {
   return cache.get(key) as T;
 };
 
-/** Dressed stone: mottled, with chisel marks. */
-export function stone(tint = "#8a8478") {
-  return once(`stone${tint}`, () => {
+/** Roughness for stone: weathered patches, from honed (darker) to raw (lighter), so the sheen varies. */
+function stoneRoughness() {
+  const r = rand(57);
+  return canvasTexture(
+    canvas(256, (ctx, s) => {
+      ctx.fillStyle = "rgb(222,222,222)";
+      ctx.fillRect(0, 0, s, s);
+      for (let i = 0; i < 260; i++) {
+        const v = Math.round(160 + r() * 95);
+        ctx.fillStyle = `rgba(${v},${v},${v},0.22)`;
+        ctx.beginPath();
+        ctx.arc(r() * s, r() * s, 6 + r() * 30, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }),
+    { repeat: 2 },
+  );
+}
+
+/**
+ * Dressed stone: mottled, with chisel marks cut deep enough to catch the
+ * lamp, and roughness that varies across the face. With vertexColors the
+ * geometry's per-vertex tint colours it (the map's tint is then a light grey).
+ */
+export function stone(tint = "#8a8478", opts: { vertexColors?: boolean } = {}) {
+  return once(`stone${tint}${opts.vertexColors ? ":vc" : ""}`, () => {
     const r = rand(21);
     const tex = canvasTexture(
       canvas(256, (ctx, s) => {
@@ -43,8 +66,8 @@ export function stone(tint = "#8a8478") {
           ctx.fillStyle = `rgba(${v},${v - 4},${v - 10},${0.05 + r() * 0.08})`;
           ctx.fillRect(r() * s, r() * s, 1 + r() * 6, 1 + r() * 3);
         }
-        ctx.strokeStyle = "rgba(40,36,30,0.18)";
-        for (let i = 0; i < 60; i++) {
+        ctx.strokeStyle = "rgba(40,36,30,0.26)";
+        for (let i = 0; i < 90; i++) {
           const x = r() * s;
           const y = r() * s;
           ctx.beginPath();
@@ -55,7 +78,15 @@ export function stone(tint = "#8a8478") {
       }),
       { srgb: true, repeat: 2 },
     );
-    return new THREE.MeshStandardMaterial({ map: tex, bumpMap: tex, bumpScale: 1.2, roughness: 0.93, metalness: 0 });
+    return new THREE.MeshStandardMaterial({
+      map: tex,
+      bumpMap: tex,
+      bumpScale: 3,
+      roughness: 1,
+      roughnessMap: stoneRoughness(),
+      metalness: 0,
+      vertexColors: opts.vertexColors ?? false,
+    });
   });
 }
 
@@ -111,37 +142,75 @@ export function leather() {
   });
 }
 
-/** Glazed tile: an eight-pointed star in turquoise on terracotta, cream lines between. */
+/**
+ * Glazed tile: an eight-pointed star in turquoise on terracotta, cream lines
+ * between. The glaze is dark and muted, so the lamp and the grade shape it,
+ * and its roughness varies: glossy glaze, pooled patches a little rougher,
+ * matt grout. The grout also sits a little below the glaze (the bump).
+ */
 export function tile() {
   return once("tile", () => {
-    const tex = canvasTexture(
-      canvas(256, (ctx, s) => {
-        ctx.fillStyle = "#a95c3a";
-        ctx.fillRect(0, 0, s, s);
-        const c = s / 2;
-        const star = (r: number, fill: string) => {
-          ctx.beginPath();
-          for (let i = 0; i < 16; i++) {
-            const a = (i * Math.PI) / 8 - Math.PI / 2;
-            const rr = i % 2 ? r * 0.55 : r;
-            ctx.lineTo(c + rr * Math.cos(a), c + rr * Math.sin(a));
-          }
-          ctx.closePath();
-          ctx.fillStyle = fill;
-          ctx.fill();
-          ctx.strokeStyle = "#efe3c8";
-          ctx.lineWidth = 5;
-          ctx.stroke();
-        };
-        star(s * 0.46, "#2f8f86");
-        star(s * 0.2, "#efe3c8");
-        ctx.strokeStyle = "#efe3c8";
-        ctx.lineWidth = 6;
-        ctx.strokeRect(3, 3, s - 6, s - 6);
-      }),
-      { srgb: true },
-    );
-    return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.32, metalness: 0 });
+    const s = 256;
+    const c = s / 2;
+    const star = (ctx: CanvasRenderingContext2D, r: number) => {
+      ctx.beginPath();
+      for (let i = 0; i < 16; i++) {
+        const a = (i * Math.PI) / 8 - Math.PI / 2;
+        const rr = i % 2 ? r * 0.55 : r;
+        ctx.lineTo(c + rr * Math.cos(a), c + rr * Math.sin(a));
+      }
+      ctx.closePath();
+    };
+    // one pattern, painted in three ways: colour, roughness and relief
+    const paint = (ctx: CanvasRenderingContext2D, ground: string, glaze: [string, string], line: string) => {
+      ctx.fillStyle = ground;
+      ctx.fillRect(0, 0, s, s);
+      for (const [r, fill] of [
+        [s * 0.46, glaze[0]],
+        [s * 0.2, glaze[1]],
+      ] as const) {
+        star(ctx, r);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.strokeStyle = line;
+        ctx.lineWidth = 5;
+        ctx.stroke();
+      }
+      ctx.strokeStyle = line;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(3, 3, s - 6, s - 6);
+    };
+    const r = rand(63);
+    const color = canvas(s, (ctx) => {
+      paint(ctx, "#7a4f3e", ["#3b6b66", "#c4b9a2"], "#c4b9a2");
+      // the glaze is never quite even: faint darker pooling and paler thin spots
+      for (let i = 0; i < 70; i++) {
+        ctx.fillStyle = r() > 0.5 ? "rgba(20,14,10,0.06)" : "rgba(255,240,220,0.04)";
+        ctx.beginPath();
+        ctx.arc(r() * s, r() * s, 6 + r() * 22, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+    const rough = canvas(s, (ctx) => {
+      // glaze glossy (dark), grout lines matt (light)
+      paint(ctx, "rgb(80,80,80)", ["rgb(70,70,70)", "rgb(95,95,95)"], "rgb(235,235,235)");
+      for (let i = 0; i < 120; i++) {
+        const v = Math.round(60 + r() * 90);
+        ctx.fillStyle = `rgba(${v},${v},${v},0.35)`;
+        ctx.beginPath();
+        ctx.arc(r() * s, r() * s, 4 + r() * 18, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+    const relief = canvas(s, (ctx) => paint(ctx, "#ffffff", ["#ffffff", "#ffffff"], "#9a9a9a"));
+    return new THREE.MeshStandardMaterial({
+      map: canvasTexture(color, { srgb: true }),
+      roughness: 1,
+      roughnessMap: canvasTexture(rough),
+      bumpMap: canvasTexture(relief),
+      bumpScale: 1.5,
+      metalness: 0,
+    });
   });
 }
 

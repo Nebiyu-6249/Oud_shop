@@ -3,16 +3,79 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { structureState } from "@/lib/choreography";
 import { clamp01, smoother, span } from "@/lib/sequence";
 import { stageStore } from "@/lib/stage-store";
 import { RESINS, ratchetPhase } from "../../stations";
+import { rand } from "../../engrave";
 import { brassOnce, stone } from "../materials";
 import { Smoke } from "../smoke";
 import { Pin, StationFrame } from "./frame";
 
 const { hatchR: HR, tiers: TIERS, tierH: H, wheel: W } = RESINS;
 const tierR = (k: number) => 0.52 - k * 0.1;
+
+/** Courses of stone per tier, below its cornice. */
+const COURSES = 3;
+const octagon = (r: number, from = 0, count = 8) =>
+  Array.from({ length: count + 1 }, (_, i) => {
+    const a = ((from + i) * Math.PI) / 4 + Math.PI / 8;
+    return new THREE.Vector2(r * Math.cos(a), r * Math.sin(a));
+  });
+
+/**
+ * A prism of the given outline, `h` tall, standing on y = y0, its edges
+ * chamfered by `bevel`. The bevel is cut inward (bevelOffset), so the faces
+ * stay on the outline and neighbouring blocks meet in a V-groove rather than
+ * overlapping. Tinted per vertex.
+ */
+function block(outline: THREE.Vector2[], y0: number, h: number, bevel: number, tint: THREE.Color) {
+  const g = new THREE.ExtrudeGeometry(new THREE.Shape(outline), {
+    depth: h - 2 * bevel,
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelOffset: -bevel,
+    bevelSegments: 1,
+    curveSegments: 1,
+  });
+  g.rotateX(-Math.PI / 2);
+  g.translate(0, y0 + bevel, 0);
+  const n = g.attributes.position.count;
+  const colors = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) tint.toArray(colors, i * 3);
+  g.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  return g;
+}
+
+/**
+ * One tier of the tower: three courses of dressed ashlar, each block two
+ * faces of the octagon wide with its joints staggered from the course below,
+ * every course stepped in a little (the tier's taper), under a cornice with a
+ * chamfered edge. The courses' grey-blue varies a little from one to the
+ * next. Merged into one geometry, so the tier is still one draw.
+ */
+function tierGeometry(k: number) {
+  const r = rand(101 + k * 37);
+  const courseH = (H - 0.04) / COURSES;
+  const parts: THREE.BufferGeometry[] = [];
+  const tint = (lift: number) =>
+    new THREE.Color().setHSL(0.57 + (r() - 0.5) * 0.03, 0.1 + r() * 0.05, 0.46 + lift + (r() - 0.5) * 0.04, THREE.SRGBColorSpace);
+  for (let c = 0; c < COURSES; c++) {
+    // the base course sits 0.02 proud of the tier's top, as the old taper did
+    const radius = tierR(k) + 0.02 - (0.02 * c) / (COURSES - 1);
+    const lift = (r() - 0.5) * 0.06;
+    for (let b = 0; b < 4; b++) {
+      const outline = [new THREE.Vector2(0, 0), ...octagon(radius, (c % 2) + 2 * b, 2)];
+      parts.push(block(outline, c * courseH, courseH, 0.009, tint(lift)));
+    }
+  }
+  parts.push(block(octagon(tierR(k) + 0.045).slice(0, 8), H - 0.04, 0.04, 0.013, tint(0.03)));
+  const g = mergeGeometries(parts)!;
+  for (const p of parts) p.dispose();
+  return g;
+}
 
 /** A half-disc trapdoor, built with its hinge on the local origin. */
 function doorGeometry(side: -1 | 1) {
@@ -88,17 +151,12 @@ export function Resins() {
       doorL: doorGeometry(-1),
       doorR: doorGeometry(1),
       wheel: ratchetWheelGeometry(),
-      tiers: Array.from({ length: TIERS }, (_, k) => {
-        const g = new THREE.CylinderGeometry(tierR(k), tierR(k) + 0.02, H - 0.04, 8);
-        g.translate(0, (H - 0.04) / 2, 0);
-        return g;
-      }),
-      cornice: Array.from({ length: TIERS }, (_, k) => new THREE.CylinderGeometry(tierR(k) + 0.045, tierR(k) + 0.045, 0.04, 8)),
+      tiers: Array.from({ length: TIERS }, (_, k) => tierGeometry(k)),
       ...censerGeometry(),
     }),
     [],
   );
-  const mat = useMemo(() => ({ stone: stone("#8b8a86"), brass: brassOnce("#b8955c"), dark: brassOnce("#7d5f34") }), []);
+  const mat = useMemo(() => ({ stone: stone("#d4d6d8", { vertexColors: true }), brass: brassOnce("#b8955c"), dark: brassOnce("#7d5f34") }), []);
 
   useFrame(() => {
     const s = structureState("resins", stageStore.getState().progress);
@@ -139,11 +197,10 @@ export function Resins() {
       <Pin at={[-HR, 0.01, 0]} axis="z" length={HR * 1.5} />
       <Pin at={[HR, 0.01, 0]} axis="z" length={HR * 1.5} />
 
-      {/* the telescoping tower, a cornice on every tier */}
+      {/* the telescoping tower: courses of ashlar under a cornice on every tier */}
       {geo.tiers.map((g, k) => (
         <group key={k} ref={(el) => void (tiers.current[k] = el)} position={[0, -H - 0.48, 0]}>
           <mesh geometry={g} material={mat.stone} castShadow receiveShadow />
-          <mesh geometry={geo.cornice[k]} material={mat.stone} position={[0, H - 0.02, 0]} castShadow receiveShadow />
         </group>
       ))}
 

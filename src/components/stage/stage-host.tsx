@@ -27,7 +27,16 @@ function webglAvailable() {
  * chunk) only after the visitor first interacts: well after the hero text has
  * painted, and never on a page nobody is using. With ?debug it loads at once.
  */
-export function StageHost({ familyLabels, realmPalettes }: { familyLabels: string[]; realmPalettes: Record<string, Palette> }) {
+export function StageHost({
+  familyLabels,
+  inscription,
+  realmPalettes,
+}: {
+  familyLabels: string[];
+  /** The engraved bands' Arabic phrases (see astrolabe/inscription.ts). */
+  inscription: string[];
+  realmPalettes: Record<string, Palette>;
+}) {
   const pathname = usePathname();
   const reduced = useReducedMotion();
   const [load, setLoad] = useState(false);
@@ -94,5 +103,5 @@ export function StageHost({ familyLabels, realmPalettes }: { familyLabels: strin
     };
   }, []);
 
-  return load ? <StageRuntime familyLabels={familyLabels} realmPalettes={realmPalettes} /> : null;
+  return load ? <StageRuntime familyLabels={familyLabels} inscription={inscription} realmPalettes={realmPalettes} /> : null;
 }

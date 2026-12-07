@@ -78,8 +78,6 @@ export function Florals() {
     () => ({
       tile: new THREE.BoxGeometry(T - 0.012, 0.04, T - 0.012),
       arch: archGeometry(0.76, 1.0),
-      // a brass skin on each arch's back: folded face down, the garden reads as brass
-      archBack: archGeometry(0.76, 1.0, 0.012),
       petal: petalGeometry(),
     }),
     [],
@@ -197,12 +195,11 @@ export function Florals() {
           <meshStandardMaterial color="#d8b25a" roughness={0.5} />
         </mesh>
       </group>
-      {/* arches, hinged at their base on the courtyard's edge */}
+      {/* arches, hinged at their base on the courtyard's edge: carved stone through and through, the same on both faces */}
       {ARCHES.map((a, i) => (
         <group key={i} position={a.pos} rotation-y={a.yaw}>
           <group ref={(el) => void (arches.current[i] = el)}>
             <mesh geometry={geo.arch} material={mats.carved} castShadow receiveShadow />
-            <mesh geometry={geo.archBack} material={mats.brass} position={[0, 0, -0.045]} castShadow />
           </group>
           <Pin at={[0, 0.01, 0]} axis="x" length={0.8} r={0.014} />
           {a.pos[1] > 0.01 && (

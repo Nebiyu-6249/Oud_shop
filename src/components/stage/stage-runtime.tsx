@@ -88,7 +88,15 @@ function publish(p: number) {
  * canvas survives every navigation. Owns smooth scrolling (Lenis, driven by
  * the GSAP ticker) and the master timeline.
  */
-export function StageRuntime({ familyLabels, realmPalettes }: { familyLabels: string[]; realmPalettes: Record<string, Palette> }) {
+export function StageRuntime({
+  familyLabels,
+  inscription,
+  realmPalettes,
+}: {
+  familyLabels: string[];
+  inscription: string[];
+  realmPalettes: Record<string, Palette>;
+}) {
   const palettes = useMemo(() => beatPalettes(realmPalettes), [realmPalettes]);
   const mode = useStage((s) => s.mode);
   const target = useStage((s) => s.target);
@@ -235,7 +243,7 @@ export function StageRuntime({ familyLabels, realmPalettes }: { familyLabels: st
         gl={{ antialias: true, powerPreference: "high-performance" }}
         onCreated={() => requestAnimationFrame(() => requestAnimationFrame(() => stageStore.setState({ ready: true })))}
       >
-        <Scene familyLabels={familyLabels} palettes={palettes} />
+        <Scene familyLabels={familyLabels} inscription={inscription} palettes={palettes} />
       </Canvas>
     </div>
     </>

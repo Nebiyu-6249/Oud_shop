@@ -5,7 +5,9 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Component, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { polar } from "@/components/flacon/kit";
+import { canvasMeasure, fontFor, loadKufi, type Fonts, readFonts } from "@/components/stage/engrave";
 import { MARKS, R, markAngle, type Layer } from "./geometry";
+import { arcWords } from "./inscription";
 import type { ChannelId, Mechanism } from "./mechanism";
 import { type AstrolabeModel, type Highlight, STROKE } from "./model";
 
@@ -13,17 +15,6 @@ import { type AstrolabeModel, type Highlight, STROKE } from "./model";
 
 const BRASS = "#c39c5e";
 const ENGRAVE = "#2b1d0c";
-
-type Fonts = { display: string; body: string; dir: CanvasDirection };
-
-function readFonts(): Fonts {
-  const cs = getComputedStyle(document.documentElement);
-  return {
-    display: cs.getPropertyValue("--font-display-face").trim() || "serif",
-    body: cs.getPropertyValue("--font-body-face").trim() || "serif",
-    dir: document.documentElement.dir === "rtl" ? "rtl" : "ltr",
-  };
-}
 
 /** Deterministic pseudo-random, so the brushing is the same on every load. */
 function rand(seed: number) {
@@ -72,12 +63,15 @@ function paintLayer(layer: Layer, size: number, fonts: Fonts, seed: number) {
   ctx.fillStyle = ENGRAVE;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.direction = fonts.dir;
-  for (const t of layer.texts) {
+  // the Arabic bands: whole words along their arcs, measured in Reem Kufi
+  const measure = canvasMeasure(fonts.kufi);
+  const bandWords = (layer.bands ?? []).flatMap((b) => arcWords(b.slots, b.r, b.size, measure));
+  for (const t of [...layer.texts, ...bandWords]) {
     ctx.save();
+    ctx.direction = t.dir ?? fonts.dir;
     ctx.translate((t.x + 1) * k, (t.y + 1) * k);
     ctx.rotate((t.rotate * Math.PI) / 180);
-    ctx.font = `${Math.round(t.size * k)}px ${t.font === "display" ? fonts.display : fonts.body}`;
+    ctx.font = `${Math.round(t.size * k)}px ${fontFor(t, fonts)}`;
     ctx.fillText(t.text, 0, 0);
     ctx.restore();
   }
@@ -264,9 +258,11 @@ function Instrument({
     let cancelled = false;
     const fonts = readFonts();
     const sample = PARTS.flatMap((p) => model[p.id].texts.map((t) => t.text)).join("");
+    const bands = PARTS.flatMap((p) => (model[p.id].bands ?? []).flatMap((b) => b.slots.map((s) => s.text))).join(" ");
     Promise.all([
       document.fonts.load(`48px ${fonts.display}`, sample),
       document.fonts.load(`48px ${fonts.body}`, sample),
+      loadKufi(fonts, bands),
     ])
       .catch(() => undefined)
       .then(async () => {

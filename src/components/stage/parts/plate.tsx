@@ -3,15 +3,15 @@
 import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { PLATE_R } from "@/lib/choreography";
-import { canvasTexture, paintEngraving, yieldToMain } from "../engrave";
-import { WINDOWS, plateEngraving, windowOutline } from "../plate-design";
+import { canvasMeasure, canvasTexture, loadKufi, paintEngraving, readFonts, yieldToMain } from "../engrave";
+import { WINDOWS, plateEngraving, plateInscription, windowOutline } from "../plate-design";
 import { stationHoles } from "../stations";
 import { brass, wearMap } from "./materials";
 
 export const PLATE_THICKNESS = 0.14;
 
 /** The engraved plate, with windows cut through it, and the dark mater below. */
-export function Plate({ textureSize }: { textureSize: number }) {
+export function Plate({ textureSize, inscription }: { textureSize: number; inscription: string[] }) {
   const geometry = useMemo(() => {
     const shape = new THREE.Shape();
     shape.absarc(0, 0, PLATE_R, 0, Math.PI * 2, false);
@@ -42,10 +42,17 @@ export function Plate({ textureSize }: { textureSize: number }) {
     let cancelled = false;
     (async () => {
       await yieldToMain();
+      // the band is laid out from Reem Kufi's real widths, so wait for the face first
+      const fonts = readFonts();
+      await loadKufi(fonts, inscription.join(" "));
+      if (cancelled) return;
+      const band = plateInscription(inscription, canvasMeasure(fonts.kufi));
       const { color, groove } = paintEngraving({
         size: textureSize,
         extent: PLATE_R + 0.2,
-        strokes: plateEngraving(),
+        strokes: [...plateEngraving(), ...band.strokes],
+        texts: band.texts,
+        fonts,
         base: "#bf995c",
         ink: "#2a1c0b",
         line: 0.035,
@@ -61,7 +68,7 @@ export function Plate({ textureSize }: { textureSize: number }) {
     return () => {
       cancelled = true;
     };
-  }, [textureSize]);
+  }, [textureSize, inscription]);
 
   const materials = useMemo(() => {
     const cap = new THREE.MeshStandardMaterial({

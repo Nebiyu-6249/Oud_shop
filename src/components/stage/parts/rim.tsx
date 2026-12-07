@@ -6,15 +6,16 @@ import * as THREE from "three";
 import { R, kursiRight, rule as ruleLayer } from "@/components/astrolabe/geometry";
 import { PLATE_R, rimAngle, ruleAngle } from "@/lib/choreography";
 import { stageStore } from "@/lib/stage-store";
-import { canvasTexture, yieldToMain } from "../engrave";
-import { RIM_H, STRIP_REPEAT, STRIP_W, rimStrip } from "../rim-design";
+import type { EngravedText } from "@/components/astrolabe/geometry";
+import { canvasMeasure, canvasTexture, loadKufi, readFonts, yieldToMain } from "../engrave";
+import { RIM_H, STRIP_REPEAT, STRIP_W, rimInscription, rimStrip } from "../rim-design";
 import { brassOnce, wearMap } from "./materials";
 
 const BOTTOM = -0.15;
 const THICK = 0.6;
 
-/** Paints the relief strip: raised line work catching light above a shadowed edge. */
-function paintRelief(width: number) {
+/** Paints the relief strip: raised line work and lettering catching light above a shadowed edge. */
+function paintRelief(width: number, band: { texts: EngravedText[]; strokes: ReturnType<typeof rimStrip> }, kufi: string) {
   const height = Math.round((width * RIM_H) / STRIP_W);
   const k = width / STRIP_W;
   const make = () => {
@@ -29,8 +30,18 @@ function paintRelief(width: number) {
   cc.fillRect(0, 0, width, height);
   bc.fillStyle = "#6a6a6a";
   bc.fillRect(0, 0, width, height);
-  const strokes = rimStrip();
+  const strokes = [...rimStrip(), ...band.strokes];
   const pass = (ctx: CanvasRenderingContext2D, style: string, lw: number, dx: number, dy: number) => {
+    // lettering in pixel space (browsers set sub-pixel font sizes badly), whole words, right to left
+    ctx.fillStyle = style;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (const t of band.texts) {
+      ctx.setTransform(1, 0, 0, 1, t.x * k + dx, t.y * k + dy);
+      ctx.direction = t.dir ?? "rtl";
+      ctx.font = `${Math.round(t.size * k)}px ${kufi}`;
+      ctx.fillText(t.text, 0, 0);
+    }
     ctx.strokeStyle = style;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -58,7 +69,7 @@ function paintRelief(width: number) {
  * throne (kursi) lies flat beyond it at the north, and the rule rides above
  * the rete.
  */
-export function Rim({ textureWidth }: { textureWidth: number }) {
+export function Rim({ textureWidth, inscription }: { textureWidth: number; inscription: string[] }) {
   const band = useRef<THREE.Group>(null);
   const ruleRef = useRef<THREE.Mesh>(null);
   const [maps, setMaps] = useState<{ color: THREE.Texture; bump: THREE.Texture } | null>(null);
@@ -67,7 +78,10 @@ export function Rim({ textureWidth }: { textureWidth: number }) {
     let cancelled = false;
     (async () => {
       await yieldToMain();
-      const { color, bump } = paintRelief(textureWidth);
+      const fonts = readFonts();
+      await loadKufi(fonts, inscription.join(" "));
+      if (cancelled) return;
+      const { color, bump } = paintRelief(textureWidth, rimInscription(inscription, canvasMeasure(fonts.kufi)), fonts.kufi);
       if (cancelled) return;
       const wrap = (t: THREE.Texture) => {
         t.wrapS = THREE.RepeatWrapping;
@@ -80,7 +94,7 @@ export function Rim({ textureWidth }: { textureWidth: number }) {
     return () => {
       cancelled = true;
     };
-  }, [textureWidth]);
+  }, [textureWidth, inscription]);
 
   const geo = useMemo(() => {
     const inner = new THREE.CylinderGeometry(PLATE_R, PLATE_R, RIM_H, 256, 1, true);

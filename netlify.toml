@@ -1,5 +1,15 @@
 [build]
-  command = "npm run build:deploy"
+  # Only the production context migrates and seeds; deploy previews and branch
+  # deploys share the database connection string, so they must not touch it.
+  command = """
+    npm run check:content && npx prisma generate && \
+    if [ "$CONTEXT" = "production" ]; then \
+      npx prisma migrate deploy && npx prisma db seed; \
+    else \
+      echo "netlify build: CONTEXT is $CONTEXT, skipping prisma migrate deploy and seed (production only)"; \
+    fi && \
+    npx next build
+  """
   publish = ".next"
 
 [build.environment]

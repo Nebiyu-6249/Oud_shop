@@ -10,6 +10,7 @@ import { Grade } from "@/components/realm/grade";
 import { getGradeMap } from "@/lib/catalog";
 import { MotionLayer } from "@/components/motion/motion-layer";
 import { StageHost } from "@/components/stage/stage-host";
+import { inscription } from "@/components/astrolabe/inscription";
 import "../globals.css";
 
 /** The public origin: set explicitly, or the production domain Vercel provides. */
@@ -74,6 +75,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
           {/* the persistent 3D stage: fixed behind everything, never remounted */}
           <StageHost
             familyLabels={[tFamily("FLORAL"), tFamily("AMBER"), tFamily("WOODY"), tFamily("FRESH")]}
+            inscription={inscription(grade.realmNamesAr)}
             realmPalettes={grade.palettes}
           />
           <Grade palettes={grade.palettes} fragranceRealm={grade.fragranceRealm}>
