@@ -183,7 +183,8 @@ export function StageRuntime({
     const attach = () => {
       const el = document.getElementById("sequence");
       const lenis = lenisRef.current;
-      if (!el || !lenis) {
+      // wait for the page to hydrate: the overlay splits the beat titles, and doing that first is a hydration mismatch
+      if (!el || !lenis || !("hydrated" in el.dataset)) {
         raf = requestAnimationFrame(attach);
         return;
       }

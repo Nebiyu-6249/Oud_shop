@@ -12,6 +12,7 @@ import { AstrolabeStatic } from "@/components/astrolabe/astrolabe-static";
 import { buildModel } from "@/components/astrolabe/model";
 import { getFinderData } from "@/lib/finder-data";
 import { alternates } from "@/i18n/alternates";
+import { HydratedMark } from "@/components/stage/hydrated-mark";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { alternates: alternates(await rootParams.locale()) };
@@ -39,6 +40,7 @@ export default async function HomePage() {
         each shown while the camera holds on its beat.
       */}
       <section id="sequence" aria-label={t("sequenceLabel")} className="relative" style={{ height: "700vh" }}>
+        <HydratedMark />
         <div className="sticky top-0 h-dvh overflow-hidden">
           {/* Until the stage loads: the engraved band, drawn as server-rendered line work. */}
           <div aria-hidden className="stage-poster absolute inset-0 text-realm-accent">
