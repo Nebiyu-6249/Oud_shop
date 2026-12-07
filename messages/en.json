@@ -197,5 +197,37 @@
     "Cambodia": "Cambodia",
     "Assam, India": "Assam, India",
     "Vietnam": "Vietnam"
+  },
+  "Shop": {
+    "title": "Shop",
+    "intro": "Everything the house makes: pure oud oil, oud wood, bakhoor, perfume, and the burners to light them on. Every scent also comes as a sample.",
+    "filters": "Filters",
+    "category": "Category",
+    "realm": "Realm",
+    "family": "Family",
+    "price": "Price",
+    "sort": "Sort",
+    "everything": "Everything",
+    "sortFeatured": "Featured",
+    "sortPriceAsc": "Price, low to high",
+    "sortPriceDesc": "Price, high to low",
+    "bandUnder": "Under <price></price>",
+    "bandBetween": "<low></low> to <high></high>",
+    "bandOver": "<price></price> and over",
+    "results": "{count, plural, =0 {No products} one {# product} other {# products}}",
+    "clear": "Clear filters",
+    "count": "{count, plural, =0 {none} one {# product} other {# products}}",
+    "emptyTitle": "Nothing on this shelf",
+    "emptyBody": "No product matches all of these filters. Clear one, or let the astrolabe point you to three.",
+    "emptyCta": "Turn the astrolabe",
+    "sampleFrom": "Sample <price></price>"
+  },
+  "CategoryIntro": {
+    "oud-oil": "Dehn al oud: pure oil distilled from agarwood, worn a drop at a time.",
+    "oud-wood": "Chips of agarwood to burn on charcoal or an electric burner.",
+    "bakhoor": "Wood chips soaked in oils and resins, burnt to scent the house and welcome guests.",
+    "perfume-oil": "Attars: perfume concentrated in oil, without alcohol.",
+    "perfume": "Eau de parfum and extrait, in spray bottles.",
+    "burners": "Mabkharas to burn oud wood and bakhoor on."
   }
 }

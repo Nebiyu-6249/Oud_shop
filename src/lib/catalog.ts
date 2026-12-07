@@ -64,7 +64,8 @@ const cardSelect = {
   wear: true,
   intensity: true,
   flaconParams: true,
-  variants: { select: { priceFils: true } },
+  origin: true,
+  variants: { select: { id: true, priceFils: true, sample: true } },
 } as const;
 
 type CardRow = {
@@ -77,13 +78,16 @@ type CardRow = {
   wear: FragranceDetail["wear"];
   intensity: number | null;
   flaconParams: unknown;
-  variants: { priceFils: number }[];
+  origin: string | null;
+  variants: { id: string; priceFils: number; sample: boolean }[];
 };
 
 /** An oud house leads with oud: oil, then wood, then perfume, attar, bakhoor and the burners. */
 export const FORM_ORDER = { OUD_OIL: 0, OUD_WOOD: 1, EXTRAIT: 2, EDP: 2, ATTAR: 3, BAKHOOR: 4, MABKHARA: 5 } as const;
 
 function toCard(f: CardRow) {
+  const full = f.variants.filter((v) => !v.sample);
+  const sample = f.variants.find((v) => v.sample);
   return {
     id: f.id,
     slug: f.slug,
@@ -94,7 +98,10 @@ function toCard(f: CardRow) {
     wear: f.wear,
     intensity: f.intensity,
     flaconParams: parseFlaconParams(f.flaconParams),
-    fromFils: Math.min(...f.variants.map((v) => v.priceFils)),
+    origin: f.origin,
+    /** The cheapest full size: samples are offered beside it, not as its price. */
+    fromFils: Math.min(...(full.length ? full : f.variants).map((v) => v.priceFils)),
+    sample: sample ? { variantId: sample.id, priceFils: sample.priceFils } : null,
   };
 }
 
@@ -116,6 +123,31 @@ export async function getRealms() {
 }
 
 export type RealmWithFragrances = Awaited<ReturnType<typeof getRealms>>[number];
+
+/**
+ * Every product, flat, in the house's featured order: oud oil first, then
+ * wood, perfume, attar, bakhoor and burners, each in realm order.
+ */
+export async function getShopProducts() {
+  "use cache";
+  cacheLife("days");
+  cacheTag("catalog");
+  const realms = await getRealms();
+  const all = realms.flatMap((r) =>
+    r.fragrances.map((f) => ({
+      ...f,
+      realmSlug: r.slug,
+      realmNameEn: r.nameEn,
+      realmNameAr: r.nameAr,
+      realmOrder: r.sortOrder,
+      realmPalette: r.palette,
+    })),
+  );
+  all.sort((a, b) => FORM_ORDER[a.form] - FORM_ORDER[b.form] || a.realmOrder - b.realmOrder);
+  return all.map((f, featured) => ({ ...f, featured }));
+}
+
+export type ShopProductCard = Awaited<ReturnType<typeof getShopProducts>>[number];
 
 export async function getRealm(slug: string) {
   const realms = await getRealms();

@@ -13,6 +13,8 @@ import { buildModel } from "@/components/astrolabe/model";
 import { getFinderData } from "@/lib/finder-data";
 import { alternates } from "@/i18n/alternates";
 import { HydratedMark } from "@/components/stage/hydrated-mark";
+import { Flacon } from "@/components/flacon/flacon";
+import { Price } from "@/components/price";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { alternates: alternates(await rootParams.locale()) };
@@ -31,6 +33,7 @@ export default async function HomePage() {
   const ar = locale === "ar";
   const t = await getTranslations("Home");
   const tFinder = await getTranslations("Finder");
+  const tForm = await getTranslations("Form");
   const [realms, { labels }] = await Promise.all([getRealms(), getFinderData(locale)]);
   const realmFor = (label: string) => realms.find((r) => REALM_LABEL[r.slug] === label);
 
@@ -130,12 +133,37 @@ export default async function HomePage() {
                       </p>
                     )}
                     {realm && (
-                      <Link
-                        href={`/realms/${realm.slug}`}
-                        className="beat-link mt-6 inline-block text-base text-realm-accent underline underline-offset-4"
-                      >
-                        {t("visitRealm")}
-                      </Link>
+                      <>
+                        {/* what the realm sells: up to three, oud first, each a link to its page */}
+                        <ul className="mt-5 grid max-w-xl grid-cols-3 gap-3 sm:gap-5">
+                          {realm.fragrances.slice(0, 3).map((f) => (
+                            <li key={f.slug}>
+                              <Link href={`/fragrance/${f.slug}`} className="beat-link group flex h-full flex-col items-start">
+                                <Flacon params={f.flaconParams} id={`rail-${f.slug}`} label="" className="h-16 w-auto text-realm-accent sm:h-20" />
+                                <span className="mt-2 text-sm leading-snug group-hover:text-realm-accent group-hover:underline sm:text-base">
+                                  {ar ? f.nameAr : f.nameEn}
+                                </span>
+                                <span className="text-xs text-realm-ink/75 sm:text-sm">{tForm(f.form)}</span>
+                                <Price fils={f.fromFils} locale={locale} className="mt-auto pt-1 text-sm sm:text-base" />
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                        <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
+                          <Link
+                            href={`/shop?realm=${realm.slug}`}
+                            className="beat-link inline-block text-base text-realm-accent underline underline-offset-4"
+                          >
+                            {t("shopRealm")}
+                          </Link>
+                          <Link
+                            href={`/realms/${realm.slug}`}
+                            className="beat-link inline-block text-base text-realm-accent underline underline-offset-4"
+                          >
+                            {t("visitRealm")}
+                          </Link>
+                        </p>
+                      </>
                     )}
                     {label === "ascent" && (
                       <Link

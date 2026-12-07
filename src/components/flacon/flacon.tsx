@@ -32,8 +32,10 @@ export function Flacon({
   return (
     <svg
       viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-      role="img"
-      aria-label={label}
+      // with no label the drawing is decoration beside a name that says it all
+      role={label ? "img" : undefined}
+      aria-label={label || undefined}
+      aria-hidden={label ? undefined : true}
       className={className}
       data-draw
       fill="none"
