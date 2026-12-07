@@ -2,9 +2,9 @@
 // Vercel build. Every build runs the content check, the Prisma client and the
 // Next build. Only builds allowed to (see migrate-decision.mjs) migrate and
 // seed the database: production, and previews with MIGRATE_ON_BUILD=1 whose
-// DATABASE_URL is their own Neon branch, not production's host. A preview set
-// to migrate that can't show that fails here, before anything touches a
-// database. The connection string is never printed.
+// connection strings all point at their own Neon branch, not production's
+// host. A preview set to migrate that can't show that fails here, before
+// anything touches a database. The connection string is never printed.
 import { execSync } from "node:child_process";
 import { migrateDecision } from "./migrate-decision.mjs";
 

@@ -38,6 +38,18 @@ describe("migrateDecision", () => {
     expect(normaliseHost("EP-X-POOLER.region.neon.tech.")).toBe("ep-x.region.neon.tech");
   });
 
+  it("fails when the migrations' connection string is production's, even if DATABASE_URL is the branch", () => {
+    // prisma.config.ts migrates through DIRECT_URL, then DATABASE_URL_UNPOOLED, then DATABASE_URL
+    for (const key of ["DATABASE_URL_UNPOOLED", "DIRECT_URL"]) {
+      const d = migrateDecision(preview({ MIGRATE_ON_BUILD: "1", PRODUCTION_DB_HOST: PROD, DATABASE_URL: branchUrl, [key]: prodUrl }));
+      expect(d).toMatchObject({ action: "fail" });
+      expect(d.reason).toContain(`${key} points at the production host`);
+    }
+    const branchDirect = branchUrl.replace("-pooler", "");
+    expect(migrateDecision(preview({ MIGRATE_ON_BUILD: "1", PRODUCTION_DB_HOST: PROD, DATABASE_URL: branchUrl, DATABASE_URL_UNPOOLED: branchDirect })).action).toBe("migrate");
+    expect(migrateDecision(preview({ MIGRATE_ON_BUILD: "1", PRODUCTION_DB_HOST: PROD, DATABASE_URL: branchUrl, DIRECT_URL: "nonsense" })).action).toBe("fail");
+  });
+
   it("fails a preview set to migrate when PRODUCTION_DB_HOST is missing or blank", () => {
     for (const host of [undefined, "", "  "]) {
       const d = migrateDecision(preview({ MIGRATE_ON_BUILD: "1", PRODUCTION_DB_HOST: host, DATABASE_URL: branchUrl }));
@@ -57,6 +69,7 @@ describe("migrateDecision", () => {
       preview({ MIGRATE_ON_BUILD: "1", PRODUCTION_DB_HOST: PROD, DATABASE_URL: prodUrl }),
       preview({ MIGRATE_ON_BUILD: "1", PRODUCTION_DB_HOST: PROD, DATABASE_URL: branchUrl }),
       preview({ MIGRATE_ON_BUILD: "1", DATABASE_URL: branchUrl }),
+      preview({ MIGRATE_ON_BUILD: "1", PRODUCTION_DB_HOST: PROD, DATABASE_URL: branchUrl, DATABASE_URL_UNPOOLED: prodUrl }),
       { VERCEL_ENV: "production", DATABASE_URL: prodUrl },
     ];
     for (const env of cases) {
