@@ -37,7 +37,8 @@ export function MotionLayer() {
 
       const ctx = gsap.context(() => {
         for (const svg of document.querySelectorAll<SVGSVGElement>("main svg[data-draw]")) {
-          if (!below(svg)) continue;
+          // only drawings wholly out of sight: one already peeking in stays as it is
+          if (svg.getBoundingClientRect().top <= window.innerHeight) continue;
           const paths = svg.querySelectorAll("path[pathLength]");
           gsap.fromTo(
             paths,
@@ -47,7 +48,13 @@ export function MotionLayer() {
               duration: 1.9,
               ease: "power2.inOut",
               stagger: { amount: 0.9 },
-              scrollTrigger: { trigger: svg, start: "top 88%", once: true },
+              // the drawing stays as rendered until its trigger fires, and is
+              // only then cut afresh: a trigger that never fires (a card in a
+              // grid jumped past, a layout that never scrolls) leaves it drawn,
+              // never blank. It fires as the drawing's top meets the bottom
+              // edge, so the reset happens just out of sight
+              immediateRender: false,
+              scrollTrigger: { trigger: svg, start: "top bottom", once: true },
               onComplete: () => gsap.set(paths, { clearProps: "strokeDasharray,strokeDashoffset" }),
             },
           );

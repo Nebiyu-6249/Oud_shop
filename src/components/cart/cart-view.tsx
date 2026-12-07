@@ -80,6 +80,88 @@ export function CartView({ catalog, locale }: { catalog: CartCatalogEntry[]; loc
   const errorText = (err: LineError) =>
     err.code === "SHORT_STOCK" ? t("shortStock", { available: err.available }) : err.code === "NOT_FOUND" ? t("notFound") : t("badQty");
 
+  // a line whose variant is gone stays with the full sizes, where its error shows
+  const samples = rows.filter((r) => r.item?.sample);
+  const full = rows.filter((r) => !r.item?.sample);
+
+  const renderRow = ({ line, item }: (typeof rows)[number]) => {
+    const err = lineErrors[line.variantId] ?? (item ? undefined : ({ code: "NOT_FOUND" } as const));
+    const name = item ? (ar ? item.nameAr : item.nameEn) : "";
+    return (
+      <li key={line.variantId} className="rule border-t py-5 last:border-b">
+        <div className="grid grid-cols-[4rem_1fr_auto] items-start gap-4">
+          {item ? (
+            <Flacon params={item.flaconParams} id={`cart-${line.variantId}`} label="" className="h-20 w-auto text-realm-accent" />
+          ) : (
+            <span />
+          )}
+          <div>
+            {item && (
+              <Link href={`/fragrance/${item.slug}`} className="font-display text-xl hover:text-realm-accent">
+                {name}
+              </Link>
+            )}
+            {item && (
+              <p className="text-base text-realm-ink/70">
+                {joinList([formatVariantLabel(item.label, locale)], locale)}
+                {ar ? "، " : ", "}
+                <Price fils={item.priceFils} locale={locale} />
+              </p>
+            )}
+            <div className="mt-3 flex items-center gap-4">
+              <div className="rule flex items-center border" role="group" aria-label={`${t("quantity")}, ${name}`}>
+                <button
+                  type="button"
+                  aria-label={t("decrease")}
+                  onClick={() => {
+                    cart.setQty(line.variantId, line.qty - 1);
+                    clearError(line.variantId);
+                  }}
+                  className="h-10 w-10 text-lg"
+                >
+                  -
+                </button>
+                <output aria-live="polite" className="w-8 text-center tabular-nums">
+                  {line.qty}
+                </output>
+                <button
+                  type="button"
+                  aria-label={t("increase")}
+                  disabled={line.qty >= CART_MAX_QTY}
+                  onClick={() => {
+                    cart.setQty(line.variantId, line.qty + 1);
+                    clearError(line.variantId);
+                  }}
+                  className="h-10 w-10 text-lg disabled:opacity-40"
+                >
+                  +
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  cart.remove(line.variantId);
+                  clearError(line.variantId);
+                }}
+                className="text-base text-realm-ink/70 underline underline-offset-4 hover:text-realm-accent"
+              >
+                {t("remove")}
+              </button>
+            </div>
+            {err && (
+              <p className="mt-2 text-base text-[#e58a6f]" role="alert">
+                {errorText(err)}
+              </p>
+            )}
+          </div>
+          <span className="font-display text-lg">
+            {item ? <Price fils={lineTotal(item.priceFils, line.qty)} locale={locale} /> : ""}
+          </span>
+        </div>
+      </li>
+    );
+  };
+
   return (
     <div>
       {cancelled && (
@@ -97,85 +179,19 @@ export function CartView({ catalog, locale }: { catalog: CartCatalogEntry[]; loc
         </div>
       ) : (
         <form onSubmit={submit} className="grid gap-12 lg:grid-cols-[1.4fr_1fr]" noValidate>
-          <ul>
-            {rows.map(({ line, item }) => {
-              const err = lineErrors[line.variantId] ?? (item ? undefined : ({ code: "NOT_FOUND" } as const));
-              const name = item ? (ar ? item.nameAr : item.nameEn) : "";
-              return (
-                <li key={line.variantId} className="rule border-t py-5 last:border-b">
-                  <div className="grid grid-cols-[4rem_1fr_auto] items-start gap-4">
-                    {item ? (
-                      <Flacon params={item.flaconParams} id={`cart-${line.variantId}`} label="" className="h-20 w-auto text-realm-accent" />
-                    ) : (
-                      <span />
-                    )}
-                    <div>
-                      {item && (
-                        <Link href={`/fragrance/${item.slug}`} className="font-display text-xl hover:text-realm-accent">
-                          {name}
-                        </Link>
-                      )}
-                      {item && (
-                        <p className="text-base text-realm-ink/70">
-                          {joinList([formatVariantLabel(item.label, locale)], locale)}
-                          {ar ? "، " : ", "}
-                          <Price fils={item.priceFils} locale={locale} />
-                        </p>
-                      )}
-                      <div className="mt-3 flex items-center gap-4">
-                        <div className="rule flex items-center border" role="group" aria-label={`${t("quantity")}, ${name}`}>
-                          <button
-                            type="button"
-                            aria-label={t("decrease")}
-                            onClick={() => {
-                              cart.setQty(line.variantId, line.qty - 1);
-                              clearError(line.variantId);
-                            }}
-                            className="h-10 w-10 text-lg"
-                          >
-                            -
-                          </button>
-                          <output aria-live="polite" className="w-8 text-center tabular-nums">
-                            {line.qty}
-                          </output>
-                          <button
-                            type="button"
-                            aria-label={t("increase")}
-                            disabled={line.qty >= CART_MAX_QTY}
-                            onClick={() => {
-                              cart.setQty(line.variantId, line.qty + 1);
-                              clearError(line.variantId);
-                            }}
-                            className="h-10 w-10 text-lg disabled:opacity-40"
-                          >
-                            +
-                          </button>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            cart.remove(line.variantId);
-                            clearError(line.variantId);
-                          }}
-                          className="text-base text-realm-ink/70 underline underline-offset-4 hover:text-realm-accent"
-                        >
-                          {t("remove")}
-                        </button>
-                      </div>
-                      {err && (
-                        <p className="mt-2 text-base text-[#e58a6f]" role="alert">
-                          {errorText(err)}
-                        </p>
-                      )}
-                    </div>
-                    <span className="font-display text-lg">
-                      {item ? <Price fils={lineTotal(item.priceFils, line.qty)} locale={locale} /> : ""}
-                    </span>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+          <div>
+            {/* full sizes first, then the samples, gathered as one set */}
+            {full.length > 0 && <ul>{full.map(renderRow)}</ul>}
+            {samples.length > 0 && (
+              <section aria-labelledby="sample-set" className={full.length > 0 ? "mt-10" : undefined}>
+                <h2 id="sample-set" className="font-display text-2xl text-realm-accent">
+                  {t("sampleSet")}
+                </h2>
+                <p className="mt-1 mb-3 text-base text-realm-ink/70">{t("sampleSetNote", { count: samples.length })}</p>
+                <ul>{samples.map(renderRow)}</ul>
+              </section>
+            )}
+          </div>
 
           <div>
             <dl className="rule border-y py-4">

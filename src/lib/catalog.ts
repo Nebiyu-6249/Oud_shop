@@ -186,6 +186,7 @@ export async function getCartCatalog() {
       id: true,
       label: true,
       priceFils: true,
+      sample: true,
       fragrance: { select: { slug: true, nameEn: true, nameAr: true, flaconParams: true } },
     },
   });
@@ -193,6 +194,7 @@ export async function getCartCatalog() {
     id: r.id,
     label: r.label,
     priceFils: r.priceFils,
+    sample: r.sample,
     slug: r.fragrance.slug,
     nameEn: r.fragrance.nameEn,
     nameAr: r.fragrance.nameAr,

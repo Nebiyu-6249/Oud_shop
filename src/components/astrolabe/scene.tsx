@@ -421,7 +421,8 @@ export function Scene(props: {
     <Boundary onFail={onFail}>
       <Canvas
         frameloop="demand"
-        shadows
+        // PCF: three dropped PCFSoftShadowMap (what plain `shadows` asks for) and warned on every load
+        shadows="percentage"
         dpr={[1, 2]}
         gl={{ antialias: true, alpha: true, powerPreference: "default" }}
         onCreated={({ gl }) => {

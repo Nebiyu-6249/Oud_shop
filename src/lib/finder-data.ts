@@ -34,6 +34,7 @@ export async function getFinderData(locale: string) {
         realmName: ar ? r.nameAr : r.nameEn,
         formLabel: tForm(f.form),
         fromFils: f.fromFils,
+        sample: f.sample,
         flaconParams: f.flaconParams,
         mark: mark++,
       });

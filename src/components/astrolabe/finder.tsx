@@ -21,6 +21,7 @@ import { type RingId, markAngle } from "./geometry";
 import { Mechanism } from "./mechanism";
 import { type AstrolabeLabels, buildModel } from "./model";
 import { RingControls } from "./ring-controls";
+import { TryAllThree } from "./try-all-three";
 import { useReducedMotion } from "./use-reduced-motion";
 
 export type FinderFragrance = Candidate & {
@@ -28,6 +29,8 @@ export type FinderFragrance = Candidate & {
   realmName: string;
   formLabel: string;
   fromFils: number;
+  /** The sample size, for "Try all three". */
+  sample: { variantId: string; priceFils: number } | null;
   flaconParams: FlaconParams;
   /** Which of the 12 limb marks is this fragrance's. */
   mark: number;
@@ -202,6 +205,8 @@ export function Finder({
               );
             })}
           </ol>
+          {/* keyed to the picks: turning a ring starts the offer afresh */}
+          <TryAllThree key={pickKey} picks={picks.map((p) => ({ name: p.fragrance.name, sample: p.fragrance.sample }))} locale={locale} />
         </section>
         <p aria-live="polite" className="sr-only">
           {announcement}

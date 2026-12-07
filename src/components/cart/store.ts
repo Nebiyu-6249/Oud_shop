@@ -80,6 +80,10 @@ export const cart = {
   clear() {
     write(EMPTY);
   },
+  /** The variant ids in the cart right now, read outside React (e.g. in a click handler). */
+  ids(): Set<string> {
+    return new Set(read().map((l) => l.variantId));
+  },
 };
 
 export const CART_MAX_QTY = MAX_QTY;

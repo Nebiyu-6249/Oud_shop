@@ -137,7 +137,15 @@
     "liveClosest": "Nothing matches exactly. The closest are {first}, {second} and {third}.",
     "astrolabeLabel": "Brass astrolabe set to {family}, {wear}, intensity {intensity}.",
     "idleLabel": "A brass astrolabe, turning slowly.",
-    "cta": "Turn the astrolabe"
+    "cta": "Turn the astrolabe",
+    "tryAll": "Try all three",
+    "tryAllBusy": "Checking the cellar",
+    "tryAllNote": "A sample of each of the three, <price></price> for the set.",
+    "tryAllAdded": "{count, plural, one {Added one sample to your cart} other {Added # samples to your cart}}: <price></price>, including <vat></vat> VAT.",
+    "tryAllSoldOut": "Sold out, so left out: {names}.",
+    "tryAllNone": "All three samples are sold out just now.",
+    "tryAllFailed": "We could not check the cellar. Try again.",
+    "viewCart": "View cart"
   },
   "Cart": {
     "title": "Your cart",
@@ -161,7 +169,9 @@
     "unavailable": "Payments are not set up on this site yet.",
     "failed": "Something went wrong reaching Stripe. Your cart is unchanged; please try again.",
     "cancelled": "Payment cancelled. Your cart is as you left it.",
-    "fixLines": "Some lines need attention before you can pay."
+    "fixLines": "Some lines need attention before you can pay.",
+    "sampleSet": "Sample set",
+    "sampleSetNote": "{count, plural, one {One sample, 2 ml of oil or 6 g of wood or bakhoor.} other {# samples, each 2 ml of oil or 6 g of wood or bakhoor.}}"
   },
   "Order": {
     "title": "Your order",

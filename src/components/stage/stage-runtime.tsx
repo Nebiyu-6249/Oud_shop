@@ -238,7 +238,8 @@ export function StageRuntime({
     >
       <Canvas
         frameloop={mode === "hidden" ? "never" : "demand"}
-        shadows
+        // PCF: three dropped PCFSoftShadowMap (what plain `shadows` asks for) and warned on every load
+        shadows="percentage"
         dpr={[1, 1.5]}
         camera={{ fov: FOV, near: 0.1, far: 200, position: [0, 52, 0.8] }}
         gl={{ antialias: true, powerPreference: "high-performance" }}
