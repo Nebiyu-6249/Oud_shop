@@ -18,8 +18,18 @@ npm run dev
 | --- | --- |
 | `npm run build` | content check, Prisma client, Next build |
 | `npm run vercel-build` | what Vercel runs: as above, plus `migrate deploy` and the seed on production builds only (`scripts/vercel-build.mjs`) |
-| `npm test` | Vitest unit tests, plus order and webhook tests against the local database when `DATABASE_URL` is set |
+| `npm test` | Vitest unit tests, plus order and webhook tests when `TEST_DATABASE_URL` is set (see below) |
 | `npm run check:content` | fails on emoji or blocklisted terms in `src/`, `prisma/` and `messages/` |
+
+### Database tests
+
+The order and webhook tests write fragrances, orders and stock, so they run only against a database named for them, never the app's:
+
+```bash
+TEST_DATABASE_URL="postgresql://...your Neon development branch..." npm test
+```
+
+They read `TEST_DATABASE_URL` from the shell only: no `.env` file is loaded for tests, and they never fall back to `DATABASE_URL`. Without it they are skipped. If it names the same database as `DATABASE_URL` (the same string, or the same host and database through the pooler or not), they fail before connecting. The webhook route's database client is replaced with the test client, so it cannot reach `DATABASE_URL` either. Apply the schema to the test branch first (`DIRECT_URL=<its direct string> npx prisma migrate deploy`).
 
 ## Deploying
 
